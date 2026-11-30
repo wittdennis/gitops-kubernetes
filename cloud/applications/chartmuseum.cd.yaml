@@ -18,7 +18,7 @@ spec:
     namespace: chartmuseum
   source:
     repoURL: https://chartmuseum.github.io/charts
-    targetRevision: 3.10.4
+    targetRevision: 3.10.5
     chart: chartmuseum
     helm:
       releaseName: chartmuseum
