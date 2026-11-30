@@ -19,7 +19,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/sergelogvinov/charts/proxmox-csi-plugin
     path: "."
-    targetRevision: 0.5.16
+    targetRevision: 0.5.17
     helm:
       releaseName: proxmox-csi-plugin
       valuesObject:
