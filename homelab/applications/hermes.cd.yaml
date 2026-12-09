@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.4.0
+    targetRevision: 0.5.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -44,21 +44,11 @@ spec:
           keySecret:
             name: hermes-secrets
 
-        dashboard:
+        # Port of the former dashboard, which the route and network policies target.
+        webapp:
           enabled: true
-          mode: embedded
-          extraEnv:
-            - name: HERMES_DASHBOARD_PUBLIC_URL
-              value: https://hermes.derwitt.site
-            - name: HERMES_DASHBOARD_OIDC_ISSUER
-              value: https://auth.derwitt.site/application/o/hermes/
-            - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
-              value: hermes
-            - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: hermes-secrets
-                  key: oidc-client-secret
+          port: 9119
+          publicUrl: https://hermes.derwitt.site
 
         extraEnv:
           - name: LITELLM_API_KEY
@@ -91,6 +81,16 @@ spec:
               secretKeyRef:
                 name: hermes-secrets
                 key: matrix-recovery-key
+          # Webapp sign-in.
+          - name: HERMES_DASHBOARD_OIDC_ISSUER
+            value: https://auth.derwitt.site/application/o/hermes/
+          - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+            value: hermes
+          - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: hermes-secrets
+                key: oidc-client-secret
 
         config:
           model:
