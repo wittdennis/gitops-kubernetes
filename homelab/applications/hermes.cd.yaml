@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.3.0
+    targetRevision: 0.4.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -46,6 +46,7 @@ spec:
 
         dashboard:
           enabled: true
+          mode: embedded
           extraEnv:
             - name: HERMES_DASHBOARD_PUBLIC_URL
               value: https://hermes.derwitt.site
