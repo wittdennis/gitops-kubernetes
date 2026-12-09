@@ -15,5 +15,7 @@ spec:
         - matchName: git.derwitt.site
       toPorts:
         - ports:
+            - port: "22"
+              protocol: TCP
             - port: "443"
               protocol: TCP
