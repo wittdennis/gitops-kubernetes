@@ -1,0 +1,20 @@
+---
+# auth.derwitt.site resolves to the LAN ingress address, which the public
+# egress policy excludes along with the rest of the private ranges. The
+# dashboard needs it for OIDC discovery and the token exchange.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: hermes-allow-oidc-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hermes-agent
+      app.kubernetes.io/instance: hermes-agent
+  egress:
+    - toFQDNs:
+        - matchName: auth.derwitt.site
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

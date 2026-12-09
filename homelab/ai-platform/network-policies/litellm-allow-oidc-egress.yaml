@@ -11,8 +11,8 @@ spec:
       app.kubernetes.io/name: litellm
       app.kubernetes.io/instance: litellm
   egress:
-    - toCIDR:
-        - 10.0.10.15/32
+    - toFQDNs:
+        - matchName: auth.derwitt.site
       toPorts:
         - ports:
             - port: "443"

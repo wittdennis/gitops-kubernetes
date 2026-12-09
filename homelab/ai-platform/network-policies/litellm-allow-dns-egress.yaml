@@ -17,3 +17,8 @@ spec:
         - ports:
             - port: "53"
               protocol: ANY
+          # Routes lookups through Cilium's DNS proxy, which the toFQDNs egress rules learn
+          # their IPs from.
+          rules:
+            dns:
+              - matchPattern: "*"

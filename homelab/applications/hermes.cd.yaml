@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.2.2
+    targetRevision: 0.3.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -43,6 +43,21 @@ spec:
         apiServer:
           keySecret:
             name: hermes-secrets
+
+        dashboard:
+          enabled: true
+          extraEnv:
+            - name: HERMES_DASHBOARD_PUBLIC_URL
+              value: https://hermes.derwitt.site
+            - name: HERMES_DASHBOARD_OIDC_ISSUER
+              value: https://auth.derwitt.site/application/o/hermes/
+            - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+              value: hermes
+            - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-secrets
+                  key: oidc-client-secret
 
         extraEnv:
           - name: LITELLM_API_KEY

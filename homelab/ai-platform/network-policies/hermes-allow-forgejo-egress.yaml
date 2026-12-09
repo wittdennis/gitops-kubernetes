@@ -11,8 +11,8 @@ spec:
       app.kubernetes.io/name: hermes-agent
       app.kubernetes.io/instance: hermes-agent
   egress:
-    - toCIDR:
-        - 10.0.10.19/32
+    - toFQDNs:
+        - matchName: git.derwitt.site
       toPorts:
         - ports:
             - port: "443"
