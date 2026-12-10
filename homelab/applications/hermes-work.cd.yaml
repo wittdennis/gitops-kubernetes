@@ -84,7 +84,7 @@ spec:
           - name: GIT_CONFIG_KEY_0
             value: credential.https://github.com.helper
           - name: GIT_CONFIG_VALUE_0
-            value: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+            value: '!f() { echo username=x-access-token; echo "password=${GITHUB_TOKEN}"; }; f'
           - name: MATRIX_HOMESERVER
             value: https://matrix.jackpoint.xyz
           - name: MATRIX_ACCESS_TOKEN
@@ -132,6 +132,9 @@ spec:
                 Authorization: Bearer ${LITELLM_API_KEY}
           terminal:
             backend: local
+            env_passthrough:
+              - GITHUB_TOKEN
+              - GH_TOKEN
           security:
             allow_lazy_installs: false
             allow_private_urls: true
