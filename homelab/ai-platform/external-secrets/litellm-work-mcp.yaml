@@ -1,0 +1,25 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: litellm-work-mcp
+spec:
+  refreshInterval: "1h0m0s"
+  secretStoreRef:
+    name: vault-backend-platform
+    kind: ClusterSecretStore
+  target:
+    name: litellm-work-mcp
+    creationPolicy: Owner
+    deletionPolicy: Delete
+  data:
+    - remoteRef:
+        conversionStrategy: Default
+        key: /ai-platform/litellm-work-mcp
+        property: github-token
+      secretKey: GITHUB_WORK_MCP_TOKEN
+    - remoteRef:
+        conversionStrategy: Default
+        key: /ai-platform/litellm-work-mcp
+        property: linear-token
+      secretKey: LINEAR_WORK_MCP_TOKEN

@@ -59,6 +59,7 @@ spec:
           - litellm-otter-token
           - litellm-sso
           - litellm-penpot-mcp
+          - litellm-work-mcp
 
         envVars:
           PROXY_BASE_URL: https://llm.derwitt.site
@@ -197,6 +198,24 @@ spec:
             penpot:
               url: os.environ/PENPOT_MCP_URL
               transport: http
+            github_work:
+              url: https://api.githubcopilot.com/mcp/
+              transport: http
+              auth_type: bearer_token
+              auth_value: os.environ/GITHUB_WORK_MCP_TOKEN
+            linear_work:
+              url: https://mcp.linear.app/mcp/readonly
+              transport: http
+              auth_type: bearer_token
+              auth_value: os.environ/LINEAR_WORK_MCP_TOKEN
+            notion_work:
+              url: https://mcp.notion.com/mcp
+              transport: http
+              auth_type: oauth2
+              oauth2_flow: authorization_code
+              authorization_url: https://mcp.notion.com/authorize
+              token_url: https://mcp.notion.com/token
+              registration_url: https://mcp.notion.com/register
           general_settings:
             master_key: os.environ/PROXY_MASTER_KEY
             # UI admins sign in via authentik SSO only; the master key stays API-only.

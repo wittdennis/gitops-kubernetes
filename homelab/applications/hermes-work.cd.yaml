@@ -1,0 +1,150 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-hermes-work
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8s-platform
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - ServerSideApply=true
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      name: hermes-work
+      namespace: hermes-work
+      jsonPointers:
+        - /spec/replicas
+  destination:
+    name: homelab
+    namespace: hermes-work
+  source:
+    repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
+    path: "."
+    targetRevision: 0.6.0
+    helm:
+      releaseName: hermes-work
+      valuesObject:
+        image:
+          registry: git.derwitt.site
+          repository: containers/hermes-agent
+          tag: 0.1.8 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
+
+        fullnameOverride: hermes-work
+
+        runtimeClassName: gvisor
+
+        apiServer:
+          keySecret:
+            name: hermes-work-secrets
+
+        webapp:
+          enabled: true
+          port: 9119
+          publicUrl: https://work.agent.derwitt.site
+
+        route:
+          enabled: true
+          hostnames:
+            - work.agent.derwitt.site
+          parentRefs:
+            - group: gateway.networking.k8s.io
+              kind: Gateway
+              name: derwitt-site-gateway
+              namespace: traefik
+
+        extraEnv:
+          - name: LITELLM_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: litellm-key
+          - name: CLAUDE_CODE_OAUTH_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: claude-oauth-token
+          - name: GITHUB_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: github-token
+          - name: GH_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: github-token
+          - name: GIT_CONFIG_COUNT
+            value: "1"
+          - name: GIT_CONFIG_KEY_0
+            value: credential.https://github.com.helper
+          - name: GIT_CONFIG_VALUE_0
+            value: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          - name: MATRIX_HOMESERVER
+            value: https://matrix.jackpoint.xyz
+          - name: MATRIX_ACCESS_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: matrix-access-token
+          - name: MATRIX_ALLOWED_USERS
+            value: "@pseud0random:jackpoint.xyz"
+          - name: MATRIX_E2EE_MODE
+            value: required
+          - name: MATRIX_RECOVERY_KEY
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: matrix-recovery-key
+          - name: HERMES_DASHBOARD_OIDC_ISSUER
+            value: https://auth.derwitt.site/application/o/hermes-work/
+          - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+            value: hermes-work
+          - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: hermes-work-secrets
+                key: oidc-client-secret
+
+        config:
+          model:
+            provider: claude-subscription-directsdk-experimental
+            default: opus
+          providers:
+            litellm:
+              base_url: http://litellm.ai-platform.svc.cluster.local:4000/v1
+              api_key: ${LITELLM_API_KEY}
+          plugins:
+            entries:
+              claude-subscription-directsdk-experimental:
+                settings:
+                  extra_usage: notify
+                  max_concurrent: 2
+          mcp_servers:
+            litellm:
+              url: http://litellm.ai-platform.svc.cluster.local:4000/mcp/
+              headers:
+                Authorization: Bearer ${LITELLM_API_KEY}
+          terminal:
+            backend: local
+          security:
+            allow_lazy_installs: false
+            allow_private_urls: true
+
+        persistence:
+          storageClass: proxmox-data
+
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 3Gi
+
+        nodeSelector:
+          derwitt.site/ai: "true"

@@ -1,0 +1,17 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: hermes-work-allow-oidc-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hermes-agent
+      app.kubernetes.io/instance: hermes-work
+  egress:
+    - toFQDNs:
+        - matchName: auth.derwitt.site
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
