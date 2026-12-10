@@ -96,11 +96,8 @@ spec:
             value: "@pseud0random:jackpoint.xyz"
           - name: MATRIX_E2EE_MODE
             value: required
-          - name: MATRIX_RECOVERY_KEY
-            valueFrom:
-              secretKeyRef:
-                name: hermes-work-secrets
-                key: matrix-recovery-key
+          - name: MATRIX_RECOVERY_KEY_OUTPUT_FILE
+            value: /opt/data/matrix-recovery-key.txt
           - name: HERMES_DASHBOARD_OIDC_ISSUER
             value: https://auth.derwitt.site/application/o/hermes-work/
           - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
