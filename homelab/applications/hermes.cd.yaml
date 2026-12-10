@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.5.0
+    targetRevision: 0.6.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -49,6 +49,16 @@ spec:
           enabled: true
           port: 9119
           publicUrl: https://hermes.derwitt.site
+
+        route:
+          enabled: true
+          hostnames:
+            - hermes.derwitt.site
+          parentRefs:
+            - group: gateway.networking.k8s.io
+              kind: Gateway
+              name: derwitt-site-gateway
+              namespace: traefik
 
         extraEnv:
           - name: LITELLM_API_KEY
