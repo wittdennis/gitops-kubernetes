@@ -60,6 +60,7 @@ spec:
           - litellm-sso
           - litellm-penpot-mcp
           - litellm-work-mcp
+          - litellm-home-assistant-mcp
 
         envVars:
           PROXY_BASE_URL: https://llm.derwitt.site
@@ -197,6 +198,9 @@ spec:
           mcp_servers:
             penpot:
               url: os.environ/PENPOT_MCP_URL
+              transport: http
+            home_assistant:
+              url: os.environ/HOME_ASSISTANT_MCP_URL
               transport: http
             github_work:
               url: https://api.githubcopilot.com/mcp/
