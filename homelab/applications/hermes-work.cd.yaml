@@ -33,7 +33,7 @@ spec:
         image:
           registry: git.derwitt.site
           repository: containers/hermes-agent
-          tag: 0.3.0 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
+          tag: 0.3.1 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
 
         fullnameOverride: hermes-work
 
