@@ -4,5 +4,5 @@ kind: Namespace
 metadata:
   name: hermes-work
   labels:
-    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce: baseline
     argo-workflows: "true"

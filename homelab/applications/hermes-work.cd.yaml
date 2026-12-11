@@ -26,14 +26,14 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.8.0
+    targetRevision: 0.9.0
     helm:
       releaseName: hermes-work
       valuesObject:
         image:
           registry: git.derwitt.site
           repository: containers/hermes-agent
-          tag: 0.2.0 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
+          tag: 0.3.0 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
 
         fullnameOverride: hermes-work
 
@@ -41,7 +41,25 @@ spec:
         homebrew:
           enabled: true
 
-        runtimeClassName: gvisor
+        podman:
+          enabled: true
+
+        runtimeClassName: gvisor-cgroupv2
+
+        securityContext:
+          allowPrivilegeEscalation: true
+          runAsUser: 10000
+          runAsGroup: 10000
+          runAsNonRoot: true
+          privileged: false
+          seccompProfile:
+            type: RuntimeDefault
+          capabilities:
+            drop:
+              - ALL
+            add:
+              - SETUID
+              - SETGID
 
         apiServer:
           keySecret:
