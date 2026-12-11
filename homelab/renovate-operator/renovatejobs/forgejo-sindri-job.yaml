@@ -5,7 +5,7 @@ metadata:
   name: forgejo-sindri
 spec:
   templateRef:
-    name: forgejo-default
-  schedule: "12 7-19/2 * * 1-5"
+    name: forgejo-juvenate-full
+  schedule: "24 7-19/2 * * 1-5"
   discoveryFilters:
     - "sindri/**"
