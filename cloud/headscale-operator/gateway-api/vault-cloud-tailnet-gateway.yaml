@@ -12,7 +12,7 @@ spec:
     - name: https-vault-cloud-routes
       port: 443
       protocol: HTTPS
-      hostname: "vault-cloud.tailnet.derwitt.dev"
+      hostname: "vault.tailnet.derwitt.dev"
       allowedRoutes:
         namespaces:
           from: All
@@ -21,4 +21,4 @@ spec:
         certificateRefs:
           - group: ""
             kind: Secret
-            name: vault-cloud-tailnet-derwitt-dev-tls
+            name: vault-tailnet-derwitt-dev-tls

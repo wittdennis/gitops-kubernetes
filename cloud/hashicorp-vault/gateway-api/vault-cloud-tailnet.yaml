@@ -5,7 +5,7 @@ metadata:
   name: vault-cloud-tailnet
 spec:
   hostnames:
-    - vault-cloud.tailnet.derwitt.dev
+    - vault.tailnet.derwitt.dev
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
