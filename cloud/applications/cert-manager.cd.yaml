@@ -26,6 +26,10 @@ spec:
 
         crds:
           enabled: true
+        config:
+          apiVersion: controller.config.cert-manager.io/v1alpha1
+          kind: ControllerConfiguration
+          enableGatewayAPI: true
         extraArgs:
           - --logging-format=json
         dns01RecursiveNameservers: "8.8.8.8:53,1.1.1.1:53"
