@@ -139,6 +139,7 @@ spec:
 
         persistence:
           storageClass: proxmox-data
+          size: 25Gi
 
         resources:
           requests:
