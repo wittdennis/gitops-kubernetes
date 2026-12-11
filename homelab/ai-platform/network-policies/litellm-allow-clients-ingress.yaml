@@ -17,6 +17,7 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: hermes-agent
             app.kubernetes.io/instance: hermes-agent
+            io.kubernetes.pod.namespace: hermes
         - matchLabels:
             app.kubernetes.io/name: hermes-agent
             app.kubernetes.io/instance: hermes-work

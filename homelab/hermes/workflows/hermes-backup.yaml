@@ -32,7 +32,7 @@ spec:
                   - name: name
                     value: hermes-agent
                   - name: namespace
-                    value: ai-platform
+                    value: hermes
                   - name: replicaCount
                     value: "0"
                   - name: type
@@ -97,7 +97,7 @@ spec:
                   - name: name
                     value: hermes-agent
                   - name: namespace
-                    value: ai-platform
+                    value: hermes
                   - name: replicaCount
                     value: "1"
                   - name: type

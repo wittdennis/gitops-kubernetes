@@ -19,12 +19,12 @@ spec:
     - group: apps
       kind: StatefulSet
       name: hermes-agent
-      namespace: ai-platform
+      namespace: hermes
       jsonPointers:
         - /spec/replicas
   destination:
     name: homelab
-    namespace: ai-platform
+    namespace: hermes
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
