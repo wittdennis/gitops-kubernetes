@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm-allow-home-assistant-mcp-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: litellm
+      app.kubernetes.io/instance: litellm
+  egress:
+    - toCIDR:
+        - 10.0.10.18/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "8123"
+              protocol: TCP
