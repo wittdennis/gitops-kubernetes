@@ -39,4 +39,4 @@ spec:
           enabled: true
           authorizedSecrets:
             - operator-ca-tls
-            - cluster-ca-secret
+            - cluster-ca

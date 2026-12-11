@@ -141,7 +141,7 @@ spec:
             - name: cluster-ca-cert
               secret:
                 defaultMode: 420
-                secretName: cluster-ca-secret
+                secretName: cluster-ca
           extraVolumeMounts:
             - mountPath: /config/certs
               name: cluster-ca-cert
@@ -167,7 +167,7 @@ spec:
             - name: cluster-ca-cert
               secret:
                 defaultMode: 420
-                secretName: cluster-ca-secret
+                secretName: cluster-ca
           extraVolumeMounts:
             - mountPath: /config/certs
               name: cluster-ca-cert
@@ -202,7 +202,7 @@ spec:
             - name: cluster-ca-cert
               secret:
                 defaultMode: 420
-                secretName: cluster-ca-secret
+                secretName: cluster-ca
           extraVolumeMounts:
             - mountPath: /config/certs
               name: cluster-ca-cert

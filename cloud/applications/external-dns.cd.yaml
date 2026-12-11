@@ -35,6 +35,7 @@ spec:
         sources:
           - ingress
           - traefik-proxy
+          - gateway-httproute
         provider:
           name: cloudflare
         env:

@@ -1,0 +1,19 @@
+---
+apiVersion: headscale.mogenius.com/v1alpha1
+kind: TailnetGateway
+metadata:
+  name: vault-cloud
+spec:
+  headscaleInstanceRef: personal-vpn
+  user: infra
+  namespace: headscale-operator
+  hostname: vault-cloud
+  ephemeral: false
+  keyExpiry: 24h
+  image: ghcr.io/tailscale/tailscale:v1.106.4 # renovate
+  proxyImage: docker.io/library/nginx:1.31.11 # renovate
+  tags:
+    - tag:k8s-cloud-vault
+  resources:
+    requests:
+      memory: 64Mi

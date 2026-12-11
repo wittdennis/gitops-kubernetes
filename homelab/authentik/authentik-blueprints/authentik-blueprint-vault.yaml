@@ -38,10 +38,10 @@ spec:
                     url: https://vault.derwitt.site/ui/vault/auth/oidc/oidc/callback
                     redirect_uri_type: authorization
                   - matching_mode: strict
-                    url: https://vault.derwitt.dev/ui/vault/auth/oidc/oidc/callback
+                    url: https://vault-cloud.tailnet.derwitt.dev/ui/vault/auth/oidc/oidc/callback
                     redirect_uri_type: authorization
                   - matching_mode: strict
-                    url: https://vault.derwitt.dev/oidc/callback
+                    url: https://vault-cloud.tailnet.derwitt.dev/oidc/callback
                     redirect_uri_type: authorization
                 include_claims_in_id_token: true
                 sub_mode: hashed_user_id

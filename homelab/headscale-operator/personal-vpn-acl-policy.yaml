@@ -12,6 +12,7 @@ spec:
     "tag:dns": ["infra@"]
     "tag:k8s-home-assistant-service": ["infra@"]
     "tag:k8s-homelab-service": ["infra@"]
+    "tag:k8s-cloud-vault": ["infra@"]
     "tag:home-assistant": ["infra@"]
     "tag:hetzner": ["infra@"]
     "tag:exit-node": ["infra@"]
@@ -81,6 +82,10 @@ spec:
     # One-way: tag:k8s-homelab-service is only a src towards tag:dns:53.
     - src: ["autogroup:member", "tag:hypervisor", "tag:ansible", "tag:hetzner"]
       dst: ["tag:k8s-homelab-service"]
+      ip: ["tcp:443"]
+    # One-way: tag:k8s-cloud-vault is only a src towards tag:dns:53.
+    - src: ["autogroup:member", "tag:hypervisor", "tag:ansible"]
+      dst: ["tag:k8s-cloud-vault"]
       ip: ["tcp:443"]
     - src: ["autogroup:member", "tag:ansible"]
       dst: ["tag:exit-node"]

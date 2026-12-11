@@ -172,20 +172,6 @@ spec:
                   prometheus_retention_time = "60s"
                   disable_hostname = true
                 }
-          ingress:
-            enabled: true
-            ingressClassName: traefik
-            annotations:
-              cert-manager.io/cluster-issuer: letsencrypt
-              traefik.ingress.kubernetes.io/router.middlewares: "traefik-redirect-to-https@kubernetescrd"
-            hosts:
-              - host: vault.derwitt.dev
-                paths:
-                  - "/"
-            tls:
-              - hosts:
-                  - vault.derwitt.dev
-                secretName: vault-ui-cert
         ui:
           enabled: true
         serverTelemetry:
