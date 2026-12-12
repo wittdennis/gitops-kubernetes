@@ -192,6 +192,7 @@ spec:
           litellm_settings:
             callbacks: ["prometheus"]
             require_auth_for_metrics_endpoint: false
+            public_skills_index: true
           # Penpot authenticates by a per-user token in the URL, so every key granted this
           # server acts as that one Penpot user. Config-defined servers are read-only in the
           # UI; access is granted through a UI-managed access group that lists this server.
