@@ -26,6 +26,9 @@ spec:
             app.kubernetes.io/name: paperless-ngx
             app.kubernetes.io/instance: homelab-paperless-ngx
             io.kubernetes.pod.namespace: paperless-ngx
+        - matchLabels:
+            app.kubernetes.io/name: skill-hub-sync
+            io.kubernetes.pod.namespace: ai-platform
       toPorts:
         - ports:
             - port: "4000"
