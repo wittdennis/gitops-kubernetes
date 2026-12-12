@@ -26,7 +26,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.9.1
+    targetRevision: 0.10.0
     helm:
       releaseName: hermes-work
       valuesObject:
