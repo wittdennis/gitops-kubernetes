@@ -14,6 +14,12 @@ spec:
   proxyImage: docker.io/library/nginx:1.31.11 # renovate
   tags:
     - tag:k8s-cloud-vault
+  env:
+    # Cilium's pod route MTU (device MTU minus VXLAN and WireGuard overhead) is smaller than
+    # tailscale's outer packets, so the kernel rejects UDP GSO batches and only single
+    # retransmits get through.
+    - name: TS_DEBUG_DISABLE_UDP_GSO
+      value: "true"
   resources:
     requests:
       memory: 64Mi
