@@ -94,6 +94,27 @@ spec:
               secretKeyRef:
                 name: hermes-secrets
                 key: claude-oauth-token
+          - name: GITHUB_BOT_APP_ID
+            valueFrom:
+              secretKeyRef:
+                name: hermes-secrets
+                key: github-app-id
+          - name: GITHUB_BOT_INSTALLATION_ID
+            valueFrom:
+              secretKeyRef:
+                name: hermes-secrets
+                key: github-app-installation-id
+          - name: GITHUB_BOT_PEM
+            valueFrom:
+              secretKeyRef:
+                name: hermes-secrets
+                key: github-app-private-key
+          - name: GIT_CONFIG_COUNT
+            value: "1"
+          - name: GIT_CONFIG_KEY_0
+            value: credential.https://github.com.helper
+          - name: GIT_CONFIG_VALUE_0
+            value: '!f() { test "$1" = get || exit 0; k=$(mktemp); trap ''rm -f "$k"'' EXIT; printf ''%s\n'' "$GITHUB_BOT_PEM" > "$k"; b() { openssl base64 -A | tr "+/" "-_" | tr -d "="; }; n=$(date +%s); j=$(printf ''{"alg":"RS256","typ":"JWT"}'' | b).$(printf ''{"iat":%s,"exp":%s,"iss":"%s"}'' $((n-60)) $((n+540)) "$GITHUB_BOT_APP_ID" | b); j=$j.$(printf %s "$j" | openssl dgst -sha256 -sign "$k" | b); t=$(curl -fsS -X POST -H "Authorization: Bearer $j" -H "Accept: application/vnd.github+json" "https://api.github.com/app/installations/$GITHUB_BOT_INSTALLATION_ID/access_tokens" | jq -r .token) && [ -n "$t" ] || exit 1; echo username=x-access-token; echo "password=$t"; }; f'
           # The access token is bound to one device, which keeps the E2EE identity stable.
           - name: MATRIX_HOMESERVER
             value: https://matrix.jackpoint.xyz
@@ -150,6 +171,10 @@ spec:
                 Authorization: Bearer ${LITELLM_API_KEY}
           terminal:
             backend: local
+            env_passthrough:
+              - GITHUB_BOT_APP_ID
+              - GITHUB_BOT_INSTALLATION_ID
+              - GITHUB_BOT_PEM
           security:
             allow_lazy_installs: false
             # Network policies decide which private addresses are reachable.
