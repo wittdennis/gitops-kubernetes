@@ -54,13 +54,23 @@ spec:
 
               FORGEJO = "https://git.derwitt.site/api/v1"
               ORG = "agent-skills"
+              GITHUB = "https://api.github.com"
+              RELEASE_TAGS = r"^v?(?P<version>\d+\.\d+\.\d+)$"
+              PLUGIN_TAGS = r"^(?P<plugin>[a-z0-9]+(?:-[a-z0-9]+)*)--v(?P<version>\d+\.\d+\.\d+)$"
+              GITHUB_REPOS = {"mogenius/mo-claude-skills": {"visibility": "private", "tags": PLUGIN_TAGS}}
+              FORGEJO_REPOS = {}
               LITELLM = "http://litellm.ai-platform.svc.cluster.local:4000"
               HUB = f"{LITELLM}/skill-hub/skills"
               DRY_RUN = os.environ.get("DRY_RUN") == "true"
               EXCLUDE = re.compile(os.environ["EXCLUDE"]) if os.environ.get("EXCLUDE") else None
               SEMVER = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
-              SKILL_DIR = re.compile(r"^(?:skills/(?:[^/]+/)+)?SKILL\.md$")
+              SKILL_DIR = re.compile(r"^(?:(?:plugins/[^/]+/)?skills/(?:[^/]+/)+)?SKILL\.md$")
               NAME = re.compile(r"^name:\s*['\"]?([a-z0-9]+(?:-[a-z0-9]+)*)['\"]?\s*$", re.MULTILINE)
+              for config in [*GITHUB_REPOS.values(), *FORGEJO_REPOS.values()]:
+                  if config.get("visibility") not in {"public", "private"}:
+                      sys.exit("repo visibility must be public or private")
+                  if "version" not in re.compile(config.get("tags", RELEASE_TAGS)).groupindex:
+                      sys.exit("repo tag patterns need a version group")
 
 
               def request(url, data=None, headers=None, method=None):
@@ -75,6 +85,26 @@ spec:
                       batch = json.loads(request(f"{FORGEJO}/{path}{'&' if '?' in path else '?'}limit=50&page={page}"))
                       items += batch
                       if len(batch) < 50:
+                          return items
+                      page += 1
+
+
+              def github(path, raw=False):
+                  headers = {
+                      "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  }
+                  body = request(f"{GITHUB}/{path}", headers=headers)
+                  return body if raw else json.loads(body)
+
+
+              def github_tags(repo):
+                  items, page = [], 1
+                  while True:
+                      batch = github(f"repos/{repo}/tags?per_page=100&page={page}")
+                      items += batch
+                      if len(batch) < 100:
                           return items
                       page += 1
 
@@ -94,16 +124,54 @@ spec:
                           raise RuntimeError(f"{method or 'GET'} {path}: {error.code} {error.read().decode(errors='replace')}")
 
 
-              def release(repo):
-                  tags = [(tuple(map(int, m.groups())), t["name"]) for t in forgejo(f"repos/{ORG}/{repo['name']}/tags") if (m := SEMVER.match(t["name"]))]
-                  if not tags:
-                      return repo["default_branch"], None
-                  version, tag = max(tags)
-                  return tag, ".".join(map(str, version))
+              def releases(tags, default_branch, pattern):
+                  newest = {}
+                  for tag in tags:
+                      if match := pattern.match(tag):
+                          plugin, version = match.groupdict().get("plugin"), tuple(map(int, match["version"].split(".")))
+                          newest[plugin] = max(newest.get(plugin, (version, tag)), (version, tag))
+                  if "plugin" not in pattern.groupindex:
+                      version, tag = newest.get(None, (None, default_branch))
+                      return [(tag, version and ".".join(map(str, version)), None)]
+                  tagged = [(tag, ".".join(map(str, version)), f"plugins/{plugin}/") for plugin, (version, tag) in sorted(newest.items())]
+                  return [*tagged, (default_branch, None, None)]
 
 
-              def skills(repo, ref):
-                  content = request(f"{FORGEJO}/repos/{ORG}/{repo}/archive/{urllib.parse.quote(ref, safe='')}.zip")
+              def forgejo_source(name, default_branch):
+                  return (
+                      lambda: [tag["name"] for tag in forgejo(f"repos/{ORG}/{name}/tags")],
+                      lambda: default_branch,
+                      lambda ref: request(f"{FORGEJO}/repos/{ORG}/{name}/archive/{urllib.parse.quote(ref, safe='')}.zip"),
+                  )
+
+
+              def github_source(repo):
+                  return (
+                      lambda: [tag["name"] for tag in github_tags(repo)],
+                      lambda: github(f"repos/{repo}")["default_branch"],
+                      lambda ref: github(f"repos/{repo}/zipball/{urllib.parse.quote(ref, safe='')}", raw=True),
+                  )
+
+
+              def sources():
+                  for repo in forgejo(f"orgs/{ORG}/repos"):
+                      if repo["empty"] or repo["archived"]:
+                          continue
+                      config = FORGEJO_REPOS.get(repo["name"], {"visibility": "public"})
+                      yield repo["name"], config, forgejo_source(repo["name"], repo["default_branch"])
+                  for repo, config in GITHUB_REPOS.items():
+                      yield repo, config, github_source(repo)
+
+
+              def plugin_version(archive, paths, prefix):
+                  if not prefix.startswith("plugins/"):
+                      return None
+                  info = paths.get(f"plugins/{prefix.split('/')[1]}/.claude-plugin/plugin.json")
+                  match = SEMVER.match(str(json.loads(archive.read(info)).get("version", ""))) if info else None
+                  return ".".join(str(int(part)) for part in match.groups()) if match else None
+
+
+              def skills(label, content):
                   with zipfile.ZipFile(io.BytesIO(content)) as archive:
                       infos = [info for info in archive.infolist() if not info.is_dir()]
                       root = f"{infos[0].filename.split('/', 1)[0]}/"
@@ -113,15 +181,15 @@ spec:
                           nested = [other for other in prefixes if other != prefix and other.startswith(prefix)]
                           members = []
                           for path, info in sorted(paths.items()):
-                              if not path.startswith(prefix) or (not prefix and path.startswith("skills/")):
+                              if not path.startswith(prefix) or (not prefix and path.startswith(("skills/", "plugins/"))):
                                   continue
                               if any(path.startswith(other) for other in nested):
                                   continue
                               mode = info.external_attr >> 16
                               if stat.S_ISLNK(mode):
-                                  raise RuntimeError(f"{repo}/{path}: symlinks are not supported")
+                                  raise RuntimeError(f"{label}/{path}: symlinks are not supported")
                               members.append((path[len(prefix):], archive.read(info), 0o644 | (mode & 0o111)))
-                          yield prefix.rstrip("/"), members
+                          yield prefix.rstrip("/"), members, plugin_version(archive, paths, prefix)
 
 
               def pack(members):
@@ -156,8 +224,8 @@ spec:
 
               def unchanged(name, members, archive):
                   history = hub(f"/{urllib.parse.quote(name)}/versions?limit=1") or {}
-                  latest = (history.get("versions") or [{}])[0]
-                  digest = (latest.get("manifest") or {}).get("agent_skill", {}).get("digest")
+                  newest = (history.get("versions") or [{}])[0]
+                  digest = (newest.get("manifest") or {}).get("agent_skill", {}).get("digest")
                   if digest == f"sha256:{hashlib.sha256(archive).hexdigest()}":
                       return True
                   return unpack(hub(f"/{urllib.parse.quote(name)}/archive", raw=True)) == sorted(members)
@@ -168,56 +236,80 @@ spec:
                   return match is None or tuple(map(int, match.groups())) < tuple(map(int, version.split(".")))
 
 
-              def sync(repo, seen):
-                  ref, version = release(repo)
-                  for path, members in skills(repo["name"], ref):
+              def publish(name, members, version, current, label, ref):
+                  archive = pack(members)
+                  if current is not None:
+                      if version is not None and not older(current.get("version"), version):
+                          print(f"{name}: {current.get('version')} is current ({label}@{ref})")
+                          return current
+                      if unchanged(name, members, archive):
+                          print(f"{name}: unchanged ({label}@{ref})")
+                          return current
+                  action = "create" if current is None else f"update from {current.get('version')}"
+                  print(f"{name}: {action} to {version or 'next patch'} ({label}@{ref})")
+                  if DRY_RUN:
+                      return current
+                  fields = {"version": version} if version else {}
+                  if current is None:
+                      body, headers = multipart(fields, archive)
+                      result = hub("/upload", body, headers, "POST")
+                  else:
+                      body, headers = multipart({**fields, "expected_updated_at": current["updated_at"]}, archive)
+                      result = hub(f"/{urllib.parse.quote(name)}/upload", body, headers, "PUT")
+                  if result.get("status") == "pending_review":
+                      raise RuntimeError(f"{name}: submitted for review, the key is not a proxy admin")
+                  print(f"{name}: published {result.get('version')}")
+                  return result
+
+
+              def sync(label, config, source, seen):
+                  tags, default_branch, download = source
+                  visibility = config["visibility"]
+                  plan = releases(tags(), default_branch(), re.compile(config.get("tags", RELEASE_TAGS)))
+                  scoped = [scope for _, _, scope in plan if scope]
+                  for ref, version, scope in plan:
+                      publish_all(label, visibility, ref, version, scope, scoped, download(ref), seen)
+
+
+              def publish_all(label, visibility, ref, version, scope, scoped, content, seen):
+                  for path, members, own_version in skills(label, content):
+                      if not (path.startswith(scope) if scope else not any(path.startswith(other) for other in scoped)):
+                          continue
                       manifest = next(data for path, data, _ in members if path == "SKILL.md").decode()
                       match = NAME.search(manifest.split("---", 2)[1] if manifest.startswith("---") else "")
                       if match is None:
-                          raise RuntimeError(f"{repo['name']}@{ref}: SKILL.md without a valid name")
+                          raise RuntimeError(f"{label}@{ref}: SKILL.md without a valid name")
                       name = match.group(1)
-                      if EXCLUDE and (EXCLUDE.search(name) or EXCLUDE.search(f"{repo['name']}/{path}")):
-                          print(f"{name}: excluded ({repo['name']}/{path})")
+                      if EXCLUDE and (EXCLUDE.search(name) or EXCLUDE.search(f"{label}/{path}")):
+                          print(f"{name}: excluded ({label}/{path})")
                           continue
                       if name in seen:
                           duplicates.append(name)
-                          print(f"FAIL {name}: declared by {seen[name]} and {repo['name']}", file=sys.stderr)
+                          print(f"FAIL {name}: declared by {seen[name]} and {label}", file=sys.stderr)
                           continue
-                      seen[name] = repo["name"]
-                      archive = pack(members)
+                      seen[name] = label
                       current = hub(f"/{urllib.parse.quote(name)}")
-                      if current is not None:
-                          if version is not None and not older(current.get("version"), version):
-                              print(f"{name}: {current.get('version')} is current ({repo['name']}@{ref})")
+                      try:
+                          state = publish(name, members, own_version or version, current, label, ref)
+                          if state is None or state.get("visibility") == visibility:
                               continue
-                          if unchanged(name, members, archive):
-                              print(f"{name}: unchanged ({repo['name']}@{ref})")
-                              continue
-                      action = "create" if current is None else f"update from {current.get('version')}"
-                      print(f"{name}: {action} to {version or 'next patch'} ({repo['name']}@{ref})")
-                      if DRY_RUN:
-                          continue
-                      fields = {"version": version} if version else {}
-                      if current is None:
-                          body, headers = multipart(fields, archive)
-                          result = hub("/upload", body, headers, "POST")
-                      else:
-                          body, headers = multipart({**fields, "expected_updated_at": current["updated_at"]}, archive)
-                          result = hub(f"/{urllib.parse.quote(name)}/upload", body, headers, "PUT")
-                      if result.get("status") == "pending_review":
-                          raise RuntimeError(f"{name}: submitted for review, the key is not a proxy admin")
-                      print(f"{name}: published {result.get('version')}")
+                          print(f"{name}: make {visibility}")
+                          if not DRY_RUN:
+                              hub(f"/{urllib.parse.quote(name)}/{'publish' if visibility == 'public' else 'unpublish'}", b"", method="POST")
+                      except Exception:
+                          if current is None and visibility == "private" and not DRY_RUN and hub(f"/{urllib.parse.quote(name)}") is not None:
+                              print(f"{name}: delete, it could not be made private", file=sys.stderr)
+                              hub(f"/{urllib.parse.quote(name)}", method="DELETE")
+                          raise
 
 
               failures, seen, duplicates = 0, {}, []
-              for repo in forgejo(f"orgs/{ORG}/repos"):
-                  if repo["empty"] or repo["archived"]:
-                      continue
+              for label, config, source in sources():
                   try:
-                      sync(repo, seen)
+                      sync(label, config, source, seen)
                   except Exception as error:
                       failures += 1
-                      print(f"FAIL {repo['name']}: {error}", file=sys.stderr)
+                      print(f"FAIL {label}: {error}", file=sys.stderr)
               if failures or duplicates:
                   print("skipping deletions after failures", file=sys.stderr)
                   sys.exit(1)
@@ -232,7 +324,7 @@ spec:
                   for skill in page["skills"]:
                       if skill.get("created_by") != owner or skill["name"] in seen:
                           continue
-                      print(f"{skill['name']}: delete {skill.get('version')}, no longer in {ORG}")
+                      print(f"{skill['name']}: delete {skill.get('version')}, no longer in a source")
                       if not DRY_RUN:
                           hub(f"/{urllib.parse.quote(skill['name'])}", method="DELETE")
                   offset = page.get("next_offset")
@@ -246,6 +338,11 @@ spec:
                 secretKeyRef:
                   name: litellm-skill-hub-sync
                   key: api-key
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-skill-hub-sync
+                  key: github-token
           securityContext:
             runAsGroup: 1000
             runAsUser: 1000
