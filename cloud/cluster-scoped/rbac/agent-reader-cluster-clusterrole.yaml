@@ -11,6 +11,7 @@ rules:
     resources:
       - nodes
       - persistentvolumes
+      - podtemplates
     verbs:
       - get
       - list
@@ -18,10 +19,20 @@ rules:
   - apiGroups:
       - admissionregistration.k8s.io
     resources:
+      - mutatingadmissionpolicies
+      - mutatingadmissionpolicybindings
       - mutatingwebhookconfigurations
       - validatingadmissionpolicies
       - validatingadmissionpolicybindings
       - validatingwebhookconfigurations
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - agents.x-k8s.io
+    resources:
+      - sandboxes
     verbs:
       - get
       - list
@@ -43,9 +54,66 @@ rules:
       - list
       - watch
   - apiGroups:
+      - argoproj.io
+    resources:
+      - applications
+      - applicationsets
+      - appprojects
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - autoscaling.k8s.io
+    resources:
+      - verticalpodautoscalercheckpoints
+      - verticalpodautoscalers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - barmancloud.cnpg.io
+    resources:
+      - objectstores
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - cert-manager.io
+    resources:
+      - clusterissuers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
       - certificates.k8s.io
     resources:
       - certificatesigningrequests
+      - podcertificaterequests
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - cilium.io
+    resources:
+      - ciliumcidrgroups
+      - ciliumclusterwideenvoyconfigs
+      - ciliumclusterwidenetworkpolicies
+      - ciliumendpoints
+      - ciliumenvoyconfigs
+      - ciliumexternalworkloads
+      - ciliumgatewayclassconfigs
+      - ciliumidentities
+      - ciliuml2announcementpolicies
+      - ciliumloadbalancerippools
+      - ciliumnetworkpolicies
+      - ciliumnodeconfigs
+      - ciliumnodes
+      - ciliumpodippools
     verbs:
       - get
       - list
@@ -54,6 +122,199 @@ rules:
       - coordination.k8s.io
     resources:
       - leases
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - deuxfleurs.fr
+    resources:
+      - garagenodes
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - deviceplugin.intel.com
+    resources:
+      - dlbdeviceplugins
+      - dsadeviceplugins
+      - fpgadeviceplugins
+      - gpudeviceplugins
+      - iaadeviceplugins
+      - npudeviceplugins
+      - qatdeviceplugins
+      - sgxdeviceplugins
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - extensions.agents.x-k8s.io
+    resources:
+      - sandboxclaims
+      - sandboxtemplates
+      - sandboxwarmpools
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - external-secrets.io
+    resources:
+      - clusterexternalsecrets
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - externaldns.k8s.io
+    resources:
+      - dnsendpoints
+      - dnsrecords
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - flowcontrol.apiserver.k8s.io
+    resources:
+      - flowschemas
+      - prioritylevelconfigurations
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - fpga.intel.com
+    resources:
+      - acceleratorfunctions
+      - fpgaregions
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - gateway.networking.k8s.io
+    resources:
+      - backendtlspolicies
+      - gatewayclasses
+      - gateways
+      - grpcroutes
+      - httproutes
+      - listenersets
+      - referencegrants
+      - tcproutes
+      - tlsroutes
+      - udproutes
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - gateway.networking.x-k8s.io
+    resources:
+      - xbackends
+      - xbackendtrafficpolicies
+      - xlistenersets
+      - xmeshes
+      - xtelemetrypolicies
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - headscale.mogenius.com
+    resources:
+      - aclpolicies
+      - headscaleinstances
+      - subnetrouters
+      - tailnetdevices
+      - tailnetgateways
+      - tailnetservices
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - helm.cattle.io
+    resources:
+      - helmchartconfigs
+      - helmcharts
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - hub.traefik.io
+    resources:
+      - aiservices
+      - apiauths
+      - apibundles
+      - apicatalogitems
+      - apiplans
+      - apiportalauths
+      - apiportals
+      - apiratelimits
+      - apis
+      - apiversions
+      - contentitems
+      - managedapplications
+      - managedsubscriptions
+      - uplinks
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - k3s.cattle.io
+    resources:
+      - addons
+      - etcdsnapshotfiles
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - kyverno.io
+    resources:
+      - globalcontextentries
+      - policyexceptions
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - longhorn.io
+    resources:
+      - backingimagedatasources
+      - backingimagemanagers
+      - backingimages
+      - backupbackingimages
+      - backups
+      - backuptargets
+      - backupvolumes
+      - enginefrontends
+      - engineimages
+      - engines
+      - instancemanagers
+      - instancemanagerupgradecontrols
+      - instancemanagerupgrades
+      - nodes
+      - orphans
+      - recurringjobs
+      - replicas
+      - settings
+      - shardgroups
+      - shards
+      - sharemanagers
+      - snapshotgroups
+      - snapshots
+      - supportbundles
+      - systembackups
+      - systemrestores
+      - volumeattachments
+      - volumes
     verbs:
       - get
       - list
@@ -68,9 +329,62 @@ rules:
       - list
       - watch
   - apiGroups:
+      - mogenius.com
+    resources:
+      - agents
+      - aimodels
+      - grants
+      - groupgrants
+      - platformconfigs
+      - uiconfigs
+      - users
+      - workspacedashboards
+      - workspaces
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - monitoring.coreos.com
+    resources:
+      - alertmanagerconfigs
+      - alertmanagers
+      - podmonitors
+      - probes
+      - prometheusagents
+      - prometheuses
+      - prometheusrules
+      - scrapeconfigs
+      - servicemonitors
+      - thanosrulers
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - monitoring.grafana.com
+    resources:
+      - podlogs
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
       - networking.k8s.io
     resources:
       - ingressclasses
+      - ipaddresses
+      - servicecidrs
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - nfd.k8s-sigs.io
+    resources:
+      - nodefeaturegroups
+      - nodefeaturerules
+      - nodefeatures
     verbs:
       - get
       - list
@@ -79,6 +393,24 @@ rules:
       - node.k8s.io
     resources:
       - runtimeclasses
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - backups
+      - clusterimagecatalogs
+      - clusters
+      - databaseroles
+      - databases
+      - failoverquorums
+      - imagecatalogs
+      - poolers
+      - publications
+      - scheduledbackups
+      - subscriptions
     verbs:
       - get
       - list
@@ -95,20 +427,31 @@ rules:
       - list
       - watch
   - apiGroups:
-      - scheduling.k8s.io
+      - renovate-operator.mogenius.com
     resources:
-      - priorityclasses
+      - clusterrenovatejobtemplates
+      - githubappinstallationsets
+      - renovatejobs
+      - renovatejobtemplates
+      - renovateprojects
     verbs:
       - get
       - list
       - watch
   - apiGroups:
-      - storage.k8s.io
+      - resource.k8s.io
     resources:
-      - csidrivers
-      - csinodes
-      - storageclasses
-      - volumeattachments
+      - deviceclasses
+      - devicetaintrules
+      - resourceslices
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - scheduling.k8s.io
+    resources:
+      - priorityclasses
     verbs:
       - get
       - list
@@ -124,31 +467,54 @@ rules:
       - list
       - watch
   - apiGroups:
-      - gateway.networking.k8s.io
+      - storage.k8s.io
     resources:
-      - backendtlspolicies
-      - gatewayclasses
-      - gateways
-      - grpcroutes
-      - httproutes
-      - referencegrants
-      - tcproutes
-      - tlsroutes
+      - csidrivers
+      - csinodes
+      - csistoragecapacities
+      - storageclasses
+      - volumeattachments
+      - volumeattributesclasses
     verbs:
       - get
       - list
       - watch
   - apiGroups:
-      - cilium.io
+      - storage.loft.sh
     resources:
-      - ciliumcidrgroups
-      - ciliumclusterwidenetworkpolicies
-      - ciliumendpoints
-      - ciliumidentities
-      - ciliuml2announcementpolicies
-      - ciliumloadbalancerippools
-      - ciliumnetworkpolicies
-      - ciliumnodes
+      - argocdapplications
+      - argocdapplicationtemplates
+      - clusteraccesses
+      - clusterquotas
+      - clusterroletemplates
+      - clusters
+      - machineconfigtemplates
+      - networkpeers
+      - nodeclaims
+      - nodeenvironments
+      - nodeprofiles
+      - nodeproviders
+      - nodetypes
+      - osimages
+      - sshkeys
+      - teams
+      - users
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - storagemigration.k8s.io
+    resources:
+      - storageversionmigrations
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - talos.dev
+    resources:
+      - serviceaccounts
     verbs:
       - get
       - list
@@ -166,6 +532,14 @@ rules:
       - tlsoptions
       - tlsstores
       - traefikservices
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - trust.cert-manager.io
+    resources:
+      - bundles
     verbs:
       - get
       - list
