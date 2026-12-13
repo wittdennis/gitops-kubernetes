@@ -63,7 +63,6 @@ spec:
             - authentik-blueprint-vault
             - authentik-blueprint-oauth2-proxy
             - authentik-blueprint-certificates
-            - authentik-blueprint-open-webui
             - authentik-blueprint-mfa-check
             - authentik-blueprint-headscale
             - authentik-blueprint-litellm

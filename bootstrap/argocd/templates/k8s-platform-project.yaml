@@ -46,7 +46,6 @@ spec:
     - oci://ghcr.io/grafana-community/helm-charts/loki
     - oci://ghcr.io/mogenius/helm-charts/*
     - oci://ghcr.io/berriai/litellm-helm
-    - https://helm.openwebui.com
     - https://github.com/intel/intel-device-plugins-for-kubernetes
     - https://kubernetes-sigs.github.io/node-feature-discovery/charts
     - https://otwld.github.io/ollama-helm
