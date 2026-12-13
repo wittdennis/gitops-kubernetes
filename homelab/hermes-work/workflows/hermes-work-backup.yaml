@@ -85,6 +85,7 @@ spec:
                           volumeMounts:
                             - name: data
                               mountPath: /mnt/data
+                              subPath: hermes-home
                               readOnly: true
 
       - name: exit-handler
