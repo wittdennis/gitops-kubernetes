@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.10.1
+    targetRevision: 0.11.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -46,6 +46,9 @@ spec:
           enabled: true
 
         runtimeClassName: gvisor-cgroupv2
+
+        serviceAccount:
+          automount: true
 
         securityContext:
           allowPrivilegeEscalation: true
@@ -82,7 +85,19 @@ spec:
               name: derwitt-site-gateway
               namespace: traefik
 
+        extraVolumes:
+          - name: kubeconfig
+            secret:
+              secretName: hermes-kubeconfig
+              optional: true
+        extraVolumeMounts:
+          - name: kubeconfig
+            mountPath: /etc/kubeconfig
+            readOnly: true
+
         extraEnv:
+          - name: KUBECONFIG
+            value: /etc/kubeconfig/config
           - name: LITELLM_API_KEY
             valueFrom:
               secretKeyRef:
