@@ -154,6 +154,8 @@ spec:
             value: https://auth.derwitt.site/application/o/hermes/
           - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
             value: hermes
+          - name: HERMES_DASHBOARD_OIDC_SCOPES
+            value: openid profile email offline_access
           - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
