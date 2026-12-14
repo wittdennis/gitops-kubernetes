@@ -19,7 +19,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/grafana-community/helm-charts/loki
     path: .
-    targetRevision: 22.0.1
+    targetRevision: 22.1.0
     helm:
       releaseName: loki
       valuesObject:
