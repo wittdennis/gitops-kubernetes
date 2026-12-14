@@ -34,7 +34,7 @@ spec:
     templates:
       - name: sync
         container:
-          image: git.derwitt.site/containers/devops-tools:1.3.19 # renovate
+          image: git.derwitt.site/containers/devops-tools:1.3.20 # renovate
           command: [python3, -c]
           args:
             - |
