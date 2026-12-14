@@ -11,8 +11,8 @@ spec:
   syncPolicy:
     automated:
       prune: true
-  # the backup workflow scales this to 0 for the duration of the backup; without this, a
-  # sync landing mid-backup reasserts replicas: 1 and races the backup pod's PVC attach
+    # the backup workflow scales this to 0 for the duration of the backup; without this, a
+    # sync landing mid-backup reasserts replicas: 1 and races the backup pod's PVC attach
     syncOptions:
       - ServerSideApply=true
   ignoreDifferences:
@@ -59,6 +59,7 @@ spec:
             - "10.244."
 
         auth:
+          cookieSecure: true
           sso:
             providersSecret:
               name: paperless-ngx-sso-settings
@@ -87,7 +88,6 @@ spec:
           embedding:
             backend: openai-like
             model: b580:nomic-embed-text
-
 
         email:
           sending:
