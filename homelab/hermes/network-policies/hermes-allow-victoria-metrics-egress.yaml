@@ -21,4 +21,4 @@ spec:
           rules:
             http:
               - method: GET
-                path: "/api/v1/(query|query_range|series|labels|label/[^/]+/values|status/tsdb)"
+                path: "/api/v1/(query|query_range|series|labels|label/[^/]+/values|status/tsdb)(\\?.*)?"
