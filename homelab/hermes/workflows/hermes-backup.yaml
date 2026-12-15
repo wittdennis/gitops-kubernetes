@@ -69,6 +69,16 @@ spec:
                       --exclude /mnt/data/image_cache
                       --exclude /mnt/data/models_dev_cache.json
                       --exclude /mnt/data/logs
+                      --exclude /mnt/data/lsp
+                      --exclude /mnt/data/.linuxbrew
+                      --exclude /mnt/data/.rustup
+                      --exclude /mnt/data/home/.cache
+                      --exclude /mnt/data/home/.npm
+                      --exclude /mnt/data/home/.cargo
+                      --exclude /mnt/data/home/.rustup
+                      --exclude /mnt/data/home/.local/lib
+                      --exclude /mnt/data/home/.local/share/pnpm
+                      --exclude /mnt/data/home/.local/share/uv
                   - name: retention
                     value: --keep-daily 7 --keep-weekly 4 --keep-monthly 6
                   # Hermes data is owner-only (0600) under uid 10000.
