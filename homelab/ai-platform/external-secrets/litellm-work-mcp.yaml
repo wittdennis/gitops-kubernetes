@@ -12,6 +12,10 @@ spec:
     name: litellm-work-mcp
     creationPolicy: Owner
     deletionPolicy: Delete
+    template:
+      mergePolicy: Merge
+      data:
+        GITLAB_BIG_WORK_MCP_URL: "https://{{ .gitlabBigHost }}/api/v4/mcp"
   data:
     - remoteRef:
         conversionStrategy: Default
@@ -23,3 +27,13 @@ spec:
         key: /ai-platform/litellm-work-mcp
         property: linear-token
       secretKey: LINEAR_WORK_MCP_TOKEN
+    - remoteRef:
+        conversionStrategy: Default
+        key: /ai-platform/litellm-work-mcp
+        property: gitlab-big-token
+      secretKey: GITLAB_BIG_WORK_MCP_TOKEN
+    - remoteRef:
+        conversionStrategy: Default
+        key: /ai-platform/litellm-work-mcp
+        property: gitlab-big-host
+      secretKey: gitlabBigHost

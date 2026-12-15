@@ -210,6 +210,12 @@ spec:
               transport: http
               auth_type: bearer_token
               auth_value: os.environ/GITHUB_WORK_MCP_TOKEN
+            gitlab_big_work:
+              server_id: gitlab_big_work
+              url: os.environ/GITLAB_BIG_WORK_MCP_URL
+              transport: http
+              auth_type: bearer_token
+              auth_value: os.environ/GITLAB_BIG_WORK_MCP_TOKEN
             linear_work:
               server_id: linear_work
               url: https://mcp.linear.app/mcp/readonly
