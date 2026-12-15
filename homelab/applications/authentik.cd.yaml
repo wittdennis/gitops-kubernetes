@@ -89,7 +89,7 @@ spec:
           resources:
             requests:
               cpu: 150m
-              memory: 512Mi
+              memory: 768Mi
             limits:
               memory: 1Gi
           env:
@@ -148,14 +148,11 @@ spec:
               hostnames:
                 - auth.derwitt.site
         worker:
-          replicas: 2
-          pdb:
-            enabled: true
-            minAvailable: 1
+          replicas: 1
           resources:
             requests:
               cpu: 150m
-              memory: 512Mi
+              memory: 384Mi
             limits:
               memory: 1Gi
           env:

@@ -97,7 +97,7 @@ spec:
           logFormat: json
           resources:
             requests:
-              memory: 160Mi
+              memory: 448Mi
           networkPolicy:
             enabled: false
           readinessProbe:

@@ -51,3 +51,7 @@ spec:
               wal:
                 compression: gzip
             retentionPolicy: 14d
+            instanceSidecarConfiguration:
+              resources:
+                requests:
+                  memory: 192Mi

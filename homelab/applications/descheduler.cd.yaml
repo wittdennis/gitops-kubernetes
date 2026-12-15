@@ -25,7 +25,7 @@ spec:
       values: |
 
         kind: Deployment
-        replicas: 3
+        replicas: 1
         resources:
           requests:
             memory: 128Mi

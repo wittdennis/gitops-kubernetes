@@ -28,10 +28,10 @@ spec:
           existingDsnSecret:
             name: memos-postgres-app
             key: fqdn-uri
-        replicaCount: 2
+        replicaCount: 1
         resources:
           requests:
-            memory: 64Mi
+            memory: 112Mi
         persistence:
           enabled: false
         route:

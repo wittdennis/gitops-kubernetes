@@ -54,15 +54,15 @@ spec:
           hostNamespaceOnly: true
         resources:
           requests:
-            memory: 384Mi
+            memory: 576Mi
         envoy:
           resources:
             requests:
-              memory: 32Mi
+              memory: 96Mi
         operator:
           resources:
             requests:
-              memory: 96Mi
+              memory: 192Mi
         encryption:
           enabled: true
           type: wireguard

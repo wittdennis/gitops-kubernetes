@@ -42,12 +42,12 @@ spec:
         networkPolicy:
           create: true
         controller:
-          replicas: 2
+          replicas: 1
           dynamicClusterDistribution: true
           resources:
             requests:
               cpu: 250m
-              memory: 2Gi
+              memory: 3Gi
           metrics:
             enabled: true
             serviceMonitor:
@@ -95,7 +95,7 @@ spec:
         server:
           autoscaling:
             enabled: true
-            minReplicas: 2
+            minReplicas: 1
             maxReplicas: 5
             targetMemoryUtilizationPercentage: 80
           metrics:
@@ -152,13 +152,13 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 256Mi
+              memory: 384Mi
         applicationSet:
-          replicas: 2
+          replicas: 1
           allowAnyNamespace: true
           resources:
             requests:
-              memory: 64Mi
+              memory: 256Mi
           metrics:
             enabled: true
             serviceMonitor:
@@ -166,7 +166,7 @@ spec:
         notifications:
           resources:
             requests:
-              memory: 128Mi
+              memory: 256Mi
           metrics:
             enabled: true
             serviceMonitor:
@@ -175,7 +175,7 @@ spec:
           enabled: true
           resources:
             requests:
-              memory: 128Mi
+              memory: 160Mi
         configs:
           cm:
             cluster.inClusterEnabled: "false"

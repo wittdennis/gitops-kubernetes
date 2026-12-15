@@ -206,7 +206,7 @@ spec:
         podResources:
           requests:
             cpu: 100m
-            memory: 512Mi
+            memory: 1664Mi
           limits:
             memory: 6Gi
 

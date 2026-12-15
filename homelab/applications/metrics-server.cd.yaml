@@ -33,3 +33,7 @@ spec:
           insecureSkipTLSVerify: false
         tls:
           type: cert-manager
+        resources:
+          requests:
+            cpu: 100m
+            memory: 96Mi

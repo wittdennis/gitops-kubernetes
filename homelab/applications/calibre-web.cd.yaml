@@ -37,7 +37,7 @@ spec:
 
         resources:
           requests:
-            memory: 224Mi
+            memory: 320Mi
 
         persistence:
           config:

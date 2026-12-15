@@ -101,7 +101,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 1Gi
+              memory: 2304Mi
 
         frontend:
           image:
@@ -125,7 +125,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 64Mi
+              memory: 256Mi
 
         exporter:
           image:
@@ -140,7 +140,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 256Mi
+              memory: 1280Mi
 
         mcp:
           image:
@@ -155,7 +155,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 128Mi
+              memory: 160Mi
 
         adminConsole:
           image:
@@ -168,6 +168,9 @@ spec:
             capabilities:
               drop:
                 - ALL
+          resources:
+            requests:
+              memory: 192Mi
 
         persistence:
           assets:

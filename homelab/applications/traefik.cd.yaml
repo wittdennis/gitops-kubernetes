@@ -27,7 +27,7 @@ spec:
           kind: DaemonSet
         resources:
           requests:
-            memory: 160Mi
+            memory: 288Mi
         api:
           dashboard: true
           insecure: true

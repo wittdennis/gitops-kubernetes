@@ -28,3 +28,8 @@ spec:
     targetRevision: 0.20.1
     helm:
       releaseName: node-feature-discovery
+      valuesObject:
+        gc:
+          resources:
+            requests:
+              memory: 48Mi

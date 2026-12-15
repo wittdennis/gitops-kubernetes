@@ -38,6 +38,10 @@ spec:
           annotations:
             grafana_folder: "Kyverno"
         features:
+          admissionReports:
+            enabled: false
+          policyReports:
+            enabled: false
           policyExceptions:
             enabled: true
             namespace: "*"
@@ -54,7 +58,7 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 150M
+                memory: 320M
               limits:
                 memory: 400M
           serviceMonitor:
@@ -79,7 +83,7 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 100Mi
+              memory: 160Mi
             limits:
               memory: 500Mi
           serviceMonitor:
@@ -103,28 +107,13 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 40M
+              memory: 144M
             limits:
               memory: 300M
           serviceMonitor:
             enabled: true
         reportsController:
-          replicas: 2
-          podSecurityContext:
-            runAsUser: 65534
-            runAsGroup: 65534
-            seccompProfile:
-              type: RuntimeDefault
-          resources:
-            requests:
-              cpu: 250m
-              memory: 273M
-            limits:
-              memory: 450M
-          extraArgs:
-            aggregationWorkers: 20 # increasing the worker size increases the consuming capability for policy reports reducing etcd load
-          serviceMonitor:
-            enabled: true
+          enabled: false
         cleanupJobs:
           admissionReports:
             podSecurityContext:

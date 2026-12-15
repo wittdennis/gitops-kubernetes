@@ -31,7 +31,7 @@ spec:
           plugin:
             resources:
               requests:
-                memory: 32Mi
+                memory: 80Mi
 
         nodeSelector:
           node-role.kubernetes.io/control-plane: ""

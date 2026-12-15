@@ -104,7 +104,7 @@ spec:
 
         resources:
           requests:
-            memory: 1024Mi
+            memory: 1408Mi
 
         route:
           enabled: true

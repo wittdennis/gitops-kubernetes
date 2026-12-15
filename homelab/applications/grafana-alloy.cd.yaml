@@ -43,7 +43,7 @@ spec:
           stabilityLevel: "generally-available"
           resources:
             requests:
-              memory: 224Mi
+              memory: 544Mi
           mounts:
             varlog: true
             extra:

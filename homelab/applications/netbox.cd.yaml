@@ -23,7 +23,7 @@ spec:
     helm:
       releaseName: netbox
       valuesObject:
-        replicaCount: 3
+        replicaCount: 1
         image:
           registry: git.derwitt.site
           repository: containers/netbox
@@ -60,7 +60,7 @@ spec:
         resources:
           requests:
             cpu: 500m
-            memory: 2Gi
+            memory: 768Mi
             ephemeral-storage: 50Mi
           limits:
             cpu: 750m
@@ -162,7 +162,7 @@ spec:
           enabled: true
           resources:
             requests:
-              memory: 320Mi
+              memory: 384Mi
         # housekeeping command removed in netbox 4.7
         housekeeping:
           enabled: false

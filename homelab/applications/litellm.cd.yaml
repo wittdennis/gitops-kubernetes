@@ -81,12 +81,10 @@ spec:
         migrationJob:
           enabled: false
 
-        # Off BestEffort; 2Gi ceiling covers the transient startup schema step
-        # (steady-state ~0.5Gi).
         resources:
           requests:
             cpu: 100m
-            memory: 512Mi
+            memory: 1152Mi
           limits:
             memory: 4Gi
 

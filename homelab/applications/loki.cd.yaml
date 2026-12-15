@@ -101,10 +101,10 @@ spec:
                 memory: 32Mi
 
         chunksCache:
-          allocatedMemory: 1024
+          allocatedMemory: 256
 
         resultsCache:
-          allocatedMemory: 256
+          allocatedMemory: 64
 
         memcachedExporter:
           resources:
@@ -117,9 +117,7 @@ spec:
               memory: 96Mi
 
         lokiCanary:
-          resources:
-            requests:
-              memory: 32Mi
+          enabled: false
 
         # helm test pod is chart validation tooling, not part of the workload
         test:
@@ -130,7 +128,7 @@ spec:
           replicas: 3
           resources:
             requests:
-              memory: 128Mi
+              memory: 288Mi
           persistence:
             size: 10Gi
             storageClass: proxmox-data
@@ -162,7 +160,7 @@ spec:
           replicas: 3
           resources:
             requests:
-              memory: 512Mi
+              memory: 352Mi
           extraArgs:
             - -config.expand-env=true
             - -log.level=warn
@@ -191,7 +189,7 @@ spec:
           replicas: 3
           resources:
             requests:
-              memory: 256Mi
+              memory: 384Mi
           persistence:
             size: 10Gi
             storageClass: proxmox-data

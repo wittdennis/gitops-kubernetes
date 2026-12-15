@@ -59,9 +59,9 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 256Mi
+              memory: 288Mi
             limits:
-              memory: 256Mi
+              memory: 384Mi
               cpu: 200m
           rbac:
             extraRules:
@@ -100,7 +100,7 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 100Mi
+              memory: 48Mi
             limits:
               memory: 100Mi
           securityContext:
@@ -235,7 +235,7 @@ spec:
                 resources:
                   requests:
                     cpu: 186m
-                    memory: 384Mi
+                    memory: 288Mi
                   limits:
                     memory: 384Mi
                     cpu: 500m
@@ -297,7 +297,7 @@ spec:
                 resources:
                   requests:
                     cpu: 30m
-                    memory: 150Mi
+                    memory: 96Mi
                   limits:
                     memory: 150Mi
                     cpu: 100m
@@ -315,12 +315,13 @@ spec:
           spec:
             extraArgs:
               enableTCP6: "true"
+              search.maxMemoryPerQuery: 512MB
             resources:
               requests:
                 cpu: 822m
-                memory: 1710Mi
+                memory: 2Gi
               limits:
-                memory: 1710Mi
+                memory: 2Gi
                 cpu: 1200m
             securityContext:
               runAsUser: 65534
@@ -499,7 +500,7 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 1024Mi
+              memory: 768Mi
             limits:
               cpu: 1000m
               memory: 2048Mi

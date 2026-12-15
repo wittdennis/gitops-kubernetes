@@ -4,7 +4,7 @@ kind: Cluster
 metadata:
   name: authentik-postgres
 spec:
-  instances: 3
+  instances: 2
   logLevel: warning
   enablePDB: true
   primaryUpdateStrategy: unsupervised
