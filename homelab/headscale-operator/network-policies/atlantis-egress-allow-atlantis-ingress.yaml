@@ -1,0 +1,18 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: atlantis-egress-allow-atlantis-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app: atlantis-egress-tailnet-gateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: atlantis
+            app: atlantis
+      toPorts:
+        - ports:
+            - port: "1055"
+              protocol: TCP

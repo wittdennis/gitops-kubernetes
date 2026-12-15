@@ -140,3 +140,19 @@ spec:
               allowed_overrides: [workflow]
               allow_custom_workflows: true
               delete_source_branch_on_merge: true
+
+          workflows:
+            cloud-vault:
+              plan:
+                steps:
+                  - env:
+                      name: VAULT_PROXY_ADDR
+                      value: http://atlantis-egress.headscale-operator.svc.cluster.local:1055
+                  - init
+                  - plan
+              apply:
+                steps:
+                  - env:
+                      name: VAULT_PROXY_ADDR
+                      value: http://atlantis-egress.headscale-operator.svc.cluster.local:1055
+                  - apply
