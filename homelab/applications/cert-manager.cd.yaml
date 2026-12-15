@@ -44,7 +44,7 @@ spec:
           limits:
             memory: 192Mi
         webhook:
-          replicaCount: 2
+          replicaCount: 3
           extraArgs:
             - --logging-format=json
           networkPolicy:
@@ -60,7 +60,10 @@ spec:
               memory: 100Mi
         cainjector:
           enabled: true
-          replicaCount: 1
+          replicaCount: 3
+          podDisruptionBudget:
+            enabled: true
+            minAvailable: 1
           extraArgs:
             - --logging-format=json
           resources:
