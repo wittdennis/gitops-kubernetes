@@ -73,7 +73,7 @@ spec:
                     expirationSeconds: 3600
                 - serviceAccountToken:
                     path: cloud
-                    audience: https://vault.derwitt.dev
+                    audience: https://vault.tailnet.derwitt.dev
                     expirationSeconds: 3600
           # Exchanged with Entra ID by the azurerm and azuread providers and the state backend.
           - name: azure-identity-token
