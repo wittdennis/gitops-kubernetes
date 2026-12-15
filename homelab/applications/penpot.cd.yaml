@@ -91,6 +91,8 @@ spec:
             # auth.derwitt.site resolves to a private address, which the SSRF guard blocks for OIDC discovery
             - name: PENPOT_SSRF_ALLOWED_HOSTS
               value: auth.derwitt.site
+            - name: JVM_OPTS
+              value: "-Xmx1536m -XX:G1PeriodicGCInterval=60000"
           podSecurityContext:
             fsGroup: 1001
             seccompProfile:
@@ -101,7 +103,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 2304Mi
+              memory: 1792Mi
 
         frontend:
           image:
@@ -130,6 +132,13 @@ spec:
         exporter:
           image:
             repository: docker.io/penpotapp/exporter
+          extraEnvs:
+            - name: PENPOT_WASM_WORKER_POOL_MIN
+              value: "0"
+            - name: PENPOT_WASM_WORKER_POOL_MAX
+              value: "1"
+            - name: PENPOT_BROWSER_POOL_MAX
+              value: "1"
           podSecurityContext:
             fsGroup: 1001
             seccompProfile:
@@ -140,7 +149,7 @@ spec:
                 - ALL
           resources:
             requests:
-              memory: 1280Mi
+              memory: 512Mi
 
         mcp:
           image:
