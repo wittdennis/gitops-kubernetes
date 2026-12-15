@@ -26,7 +26,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.13.0
+    targetRevision: 0.14.0
     helm:
       releaseName: hermes-work
       valuesObject:
@@ -142,6 +142,8 @@ spec:
               secretKeyRef:
                 name: hermes-work-secrets
                 key: matrix-recovery-key
+          - name: CARGO_BUILD_JOBS
+            value: "2"
           - name: HERMES_DASHBOARD_OIDC_ISSUER
             value: https://auth.derwitt.site/application/o/hermes-work/
           - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
@@ -186,12 +188,12 @@ spec:
           storageClass: proxmox-data
           size: 25Gi
 
-        resources:
+        podResources:
           requests:
             cpu: 100m
             memory: 512Mi
           limits:
-            memory: 3Gi
+            memory: 6Gi
 
         nodeSelector:
           derwitt.site/ai: "true"
