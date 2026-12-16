@@ -157,6 +157,8 @@ spec:
                 key: oidc-client-secret
 
         config:
+          database:
+            journal_mode: delete
           model:
             provider: claude-subscription-directsdk-experimental
             default: opus
