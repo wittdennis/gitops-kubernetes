@@ -1,0 +1,33 @@
+---
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: limit-deployment-revision-history
+  annotations:
+    policies.kyverno.io/title: Limit Deployment revision history
+    policies.kyverno.io/category: Other
+    policies.kyverno.io/subject: Deployment
+spec:
+  failurePolicy: Ignore
+  evaluation:
+    mutateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  matchConditions:
+    - name: keeps-more-than-one-revision
+      expression: >-
+        object.spec.?revisionHistoryLimit.orValue(10) > 1
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              revisionHistoryLimit: 1
+            }
+          }

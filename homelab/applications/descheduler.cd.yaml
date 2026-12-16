@@ -26,6 +26,7 @@ spec:
 
         kind: Deployment
         replicas: 3
+        revisionHistoryLimit: 1
         resources:
           requests:
             memory: 128Mi

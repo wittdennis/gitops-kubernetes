@@ -29,6 +29,7 @@ spec:
     helm:
       releaseName: metrics-server
       valuesObject:
+        revisionHistoryLimit: 1
         apiService:
           insecureSkipTLSVerify: false
         tls:

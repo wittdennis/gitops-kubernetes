@@ -48,6 +48,7 @@ spec:
           logging:
             format: json
         admissionController:
+          revisionHistoryLimit: 1
           replicas: 3
           podSecurityContext:
             runAsUser: 65534
@@ -74,6 +75,7 @@ spec:
                     - get
                     - list
         backgroundController:
+          revisionHistoryLimit: 1
           replicas: 2
           podSecurityContext:
             runAsUser: 65534
@@ -97,7 +99,16 @@ spec:
                     - objectstores
                   verbs:
                     - "*"
+                - apiGroups:
+                    - apps
+                  resources:
+                    - deployments
+                  verbs:
+                    - get
+                    - list
+                    - update
         cleanupController:
+          revisionHistoryLimit: 1
           replicas: 2
           podSecurityContext:
             runAsUser: 65534

@@ -29,7 +29,10 @@ spec:
     helm:
       releaseName: node-feature-discovery
       valuesObject:
+        master:
+          revisionHistoryLimit: 1
         gc:
+          revisionHistoryLimit: 1
           resources:
             requests:
               memory: 48Mi
