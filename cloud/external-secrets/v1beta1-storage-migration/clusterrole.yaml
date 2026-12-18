@@ -1,0 +1,39 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: eso-v1beta1-storage-migration
+rules:
+  - apiGroups:
+      - external-secrets.io
+    resources:
+      - externalsecrets
+      - clusterexternalsecrets
+      - secretstores
+      - clustersecretstores
+    verbs:
+      - get
+      - list
+      - update
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+    resourceNames:
+      - externalsecrets.external-secrets.io
+      - clusterexternalsecrets.external-secrets.io
+      - secretstores.external-secrets.io
+      - clustersecretstores.external-secrets.io
+    verbs:
+      - get
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions/status
+    resourceNames:
+      - externalsecrets.external-secrets.io
+      - clusterexternalsecrets.external-secrets.io
+      - secretstores.external-secrets.io
+      - clustersecretstores.external-secrets.io
+    verbs:
+      - patch

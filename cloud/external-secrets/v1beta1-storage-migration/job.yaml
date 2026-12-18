@@ -1,0 +1,92 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eso-v1beta1-storage-migration
+  namespace: external-secrets
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: eso-v1beta1-storage-migration
+    spec:
+      serviceAccountName: eso-v1beta1-storage-migration
+      automountServiceAccountToken: true
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: migrate
+          image: git.derwitt.site/containers/devops-tools:1.3.20 # renovate
+          command: [bash, -c]
+          args:
+            - |
+              set -euo pipefail
+
+              for kind in externalsecrets clusterexternalsecrets secretstores clustersecretstores; do
+                crd="${kind}.external-secrets.io"
+                stored="$(kubectl get crd "$crd" -o jsonpath='{.status.storedVersions}')"
+                if [ "$stored" = '["v1"]' ]; then
+                  echo "$crd: storedVersions already [\"v1\"]"
+                  continue
+                fi
+
+                objects="$(kubectl get "$crd" --all-namespaces \
+                  -o jsonpath='{range .items[*]}{.metadata.namespace}{"/"}{.metadata.name}{"\n"}{end}')"
+                while IFS=/ read -r ns name; do
+                  [ -n "$name" ] || continue
+                  scope=()
+                  [ -n "$ns" ] && scope=(--namespace "$ns")
+                  attempt=1
+                  until {
+                    obj="$(kubectl get "$crd" "${scope[@]}" "$name" --ignore-not-found -o json)"
+                    [ -z "$obj" ] || printf '%s' "$obj" | kubectl replace -f - >/dev/null
+                  }; do
+                    if [ "$attempt" -ge 5 ]; then
+                      echo "$crd ${ns:+$ns/}$name: rewrite failed" >&2
+                      exit 1
+                    fi
+                    attempt=$((attempt + 1))
+                    sleep 2
+                  done
+                  if [ -z "$obj" ]; then
+                    echo "$crd ${ns:+$ns/}$name: deleted meanwhile"
+                  else
+                    echo "$crd ${ns:+$ns/}$name: rewritten"
+                  fi
+                done <<< "$objects"
+
+                kubectl patch crd "$crd" --subresource=status --type=merge \
+                  -p '{"status":{"storedVersions":["v1"]}}'
+                kubectl get "$crd" --all-namespaces >/dev/null
+                echo "$crd: storedVersions=$(kubectl get crd "$crd" -o jsonpath='{.status.storedVersions}')"
+              done
+          env:
+            - name: HOME
+              value: /tmp
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
