@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.14.3
+    targetRevision: 0.15.0
     helm:
       releaseName: hermes-agent
       valuesObject:
@@ -36,7 +36,7 @@ spec:
         image:
           registry: git.derwitt.site
           repository: containers/hermes-agent
-          tag: 0.3.7 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
+          tag: 0.4.0 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
 
         # Homebrew prefix persisted in the data volume; the image ships the seed.
         homebrew:
@@ -44,6 +44,11 @@ spec:
 
         podman:
           enabled: true
+
+        ssh:
+          enabled: true
+          authorizedKeysSecret:
+            name: hermes-ssh-authorized-keys
 
         runtimeClassName: gvisor-cgroupv2
 
