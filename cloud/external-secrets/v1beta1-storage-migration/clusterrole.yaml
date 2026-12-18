@@ -36,4 +36,5 @@ rules:
       - secretstores.external-secrets.io
       - clustersecretstores.external-secrets.io
     verbs:
+      - get
       - patch

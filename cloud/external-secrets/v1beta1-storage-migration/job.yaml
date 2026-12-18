@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: eso-v1beta1-storage-migration
+  name: eso-v1-storage-migration
   namespace: external-secrets
 spec:
   backoffLimit: 3
