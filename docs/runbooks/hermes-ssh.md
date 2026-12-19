@@ -87,7 +87,8 @@ zed ssh://hermes/opt/data/skills
 - Zed resolves `hermes` through `~/.ssh/config`, so the `ProxyCommand` applies.
 - `upload_binary_over_ssh` downloads the Zed remote server locally and uploads it through the connection, so the agent's egress does not matter.
 - Open subdirectories of `/opt/data` (`skills`, `projects/...`), not `/opt/data` itself. It holds the Homebrew prefix and caches, which are too many files for Zed's project scan.
-- Zed terminals run in the agent container with its environment (`hermes`, `brew`, git configuration).
+- Zed terminals run in the agent container with its environment (`hermes`, `brew`, git configuration). Variables with multi-line values are not passed to sessions.
+- The agents set `ZED_FILE_WATCHER_MODE=native`. Zed detects the volume as 9p and falls back to polling, which rescans the whole project every 2s. On large trees such as `/opt/data/projects` a scan takes longer than the interval, the remote server stays at full CPU and files never open. gVisor delivers inotify events for the volume, so the native watcher is reliable.
 
 ## What is on the volume
 
@@ -115,3 +116,4 @@ The excluded directories are recreated on the next connection.
 | `Error from server (Forbidden)` | The kube context lacks `pods/exec` in the namespace |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | The volume was recreated without `/opt/data/sshd`. Remove the old entry with `ssh-keygen -R hermes` |
 | Zed hangs on connect | Run `ssh -v hermes true`; Zed uses the same client and configuration |
+| Files in a project do not open | `Using poll watcher` in `~/.local/share/zed/logs/server-workspace-*.log` on the agent means `ZED_FILE_WATCHER_MODE` is missing from the session; reconnect after the pod picked up the variable |

@@ -101,6 +101,9 @@ spec:
             readOnly: true
 
         extraEnv:
+          # gVisor delivers inotify events for its 9p volumes; Zed would otherwise poll them.
+          - name: ZED_FILE_WATCHER_MODE
+            value: native
           - name: KUBECONFIG
             value: /etc/kubeconfig/config
           - name: LITELLM_API_KEY
