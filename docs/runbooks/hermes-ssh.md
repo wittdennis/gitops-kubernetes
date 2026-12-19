@@ -35,6 +35,8 @@ Host hermes hermes-work
   User hermes
   IdentityFile ~/.ssh/<private key>
   IdentitiesOnly yes
+  ForwardAgent no
+  ForwardX11 no
 
 Host hermes
   ProxyCommand kubectl --context homelab -n hermes exec -i hermes-agent-0 -c hermes -- /etc/hermes-ssh/sshd-inetd
@@ -42,6 +44,8 @@ Host hermes
 Host hermes-work
   ProxyCommand kubectl --context homelab -n hermes-work exec -i hermes-work-0 -c hermes -- /etc/hermes-ssh/sshd-inetd
 ```
+
+The agent controls the server end of these connections, so the client must not forward anything back to it. Place the entries above any `Host *` block: `ssh` keeps the first value it finds for each option. Do not add `RemoteForward` for these hosts.
 
 Check the connection:
 
