@@ -6,6 +6,6 @@ metadata:
 spec:
   images:
     - major: 18
-      image: git.derwitt.site/containers/cloudnative-pg-postgres:18.4.22 # renovate
+      image: git.derwitt.site/containers/cloudnative-pg-postgres:18.4.23 # renovate
     - major: 19
       image: git.derwitt.site/containers/cloudnative-pg-postgres:19.0.6 # renovate
