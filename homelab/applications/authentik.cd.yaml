@@ -69,7 +69,6 @@ spec:
             - authentik-blueprint-penpot
             - authentik-blueprint-hermes
             - authentik-blueprint-hermes-work
-            - authentik-blueprint-actual-budget
         authentik:
           postgresql:
             host: authentik-postgres-rw.authentik.svc.cluster.local
