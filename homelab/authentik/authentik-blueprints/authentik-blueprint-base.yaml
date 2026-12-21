@@ -48,6 +48,14 @@ data:
       - model: authentik_core.group
         state: present
         identifiers:
+          name: Actual Budget Users
+        attrs:
+          users:
+            - !Find [authentik_core.user, [username, dennis]]
+            - !Find [authentik_core.user, [username, "Hörnchen"]]
+      - model: authentik_core.group
+        state: present
+        identifiers:
           name: Headscale Admins
         attrs:
           users:

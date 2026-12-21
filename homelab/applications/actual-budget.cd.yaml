@@ -1,0 +1,60 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-actual-budget
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8s-platform
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: actual-budget
+      namespace: actual-budget
+      jsonPointers:
+        - /spec/replicas
+  destination:
+    name: homelab
+    namespace: actual-budget
+  source:
+    repoURL: oci://ghcr.io/wittdennis/helm-charts/actual-budget
+    path: "."
+    targetRevision: 1.0.0
+    helm:
+      releaseName: actual-budget
+      valuesObject:
+        fullnameOverride: actual-budget
+        login:
+          method: openid
+          allowedMethods:
+            - openid
+        openid:
+          providerName: Authentik
+          discoveryUrl: https://auth.derwitt.site/application/o/actual_budget/.well-known/openid-configuration
+          clientId: actual_budget
+          existingSecret: actual-budget-oidc
+          serverHostname: https://budget.derwitt.site
+          userCreationMode: login
+        resources:
+          requests:
+            memory: 128Mi
+        persistence:
+          data:
+            className: proxmox-data
+        route:
+          enabled: true
+          parentRefs:
+            - group: gateway.networking.k8s.io
+              kind: Gateway
+              name: derwitt-site-gateway
+              namespace: traefik
+          hostnames:
+            - budget.derwitt.site
