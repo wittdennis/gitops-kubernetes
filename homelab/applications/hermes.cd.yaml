@@ -211,7 +211,7 @@ spec:
 
         persistence:
           storageClass: proxmox-data
-          size: 25Gi
+          size: 50Gi
 
         podResources:
           requests:
