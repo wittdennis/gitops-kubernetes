@@ -26,7 +26,7 @@ spec:
   source:
     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
     path: "."
-    targetRevision: 0.15.2
+    targetRevision: 0.16.0
     helm:
       releaseName: hermes-work
       valuesObject:
@@ -197,6 +197,8 @@ spec:
         persistence:
           storageClass: proxmox-data
           size: 50Gi
+          annotations:
+            argocd.argoproj.io/sync-options: Delete=false
 
         podResources:
           requests:
