@@ -51,7 +51,7 @@ spec:
               identifiers:
                 slug: penpot
               attrs:
-                name: penpot
+                name: Penpot
                 provider: !KeyOf penpot_provider
                 meta_launch_url: https://design.derwitt.site
                 policy_engine_mode: any

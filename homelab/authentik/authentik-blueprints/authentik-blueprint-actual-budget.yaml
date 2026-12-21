@@ -51,7 +51,7 @@ spec:
               identifiers:
                 slug: actual_budget
               attrs:
-                name: actual_budget
+                name: Actual Budget
                 provider: !KeyOf actual_budget_provider
                 meta_launch_url: https://budget.derwitt.site
                 policy_engine_mode: any
