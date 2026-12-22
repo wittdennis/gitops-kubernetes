@@ -34,7 +34,7 @@ spec:
         server:
           image:
             repository: hashicorp/vault
-            tag: "2.2.2" # renovate: datasource=docker depName=hashicorp/vault versioning=docker
+            tag: "2.2.3" # renovate: datasource=docker depName=hashicorp/vault versioning=docker
           dataStorage:
             enabled: true
             size: 2Gi
