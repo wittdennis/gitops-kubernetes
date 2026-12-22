@@ -114,12 +114,12 @@ spec:
               secretKeyRef:
                 name: hermes-work-secrets
                 key: github-token
-          - name: GITLAB_BIG_WORK_TOKEN
+          - name: GITLAB_TOKEN
             valueFrom:
               secretKeyRef:
                 name: hermes-work-secrets
                 key: gitlab-big-token
-          - name: GITLAB_BIG_WORK_HOST
+          - name: GITLAB_HOST
             valueFrom:
               secretKeyRef:
                 name: hermes-work-secrets
@@ -189,7 +189,8 @@ spec:
             backend: local
             env_passthrough:
               - GITHUB_WORK_TOKEN
-              - GITLAB_BIG_WORK_TOKEN
+              - GITLAB_TOKEN
+              - GITLAB_HOST
           security:
             allow_lazy_installs: false
             allow_private_urls: true
