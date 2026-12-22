@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/wittdennis/helm-charts/paperless-ngx
     path: "."
-    targetRevision: 2.2.2
+    targetRevision: 2.2.3
     helm:
       valuesObject:
         ocr:
