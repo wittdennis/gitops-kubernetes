@@ -18,7 +18,7 @@ spec:
     namespace: argo-workflows
   source:
     repoURL: https://argoproj.github.io/argo-helm
-    targetRevision: 2.0.22
+    targetRevision: 2.0.23
     chart: argo-workflows
     helm:
       releaseName: argo-workflows
