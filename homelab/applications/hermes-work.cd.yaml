@@ -131,9 +131,9 @@ spec:
           - name: GIT_CONFIG_VALUE_0
             value: '!f() { echo username=x-access-token; echo "password=${GITHUB_WORK_TOKEN}"; }; f'
           - name: GIT_CONFIG_KEY_1
-            value: credential.https://$(GITLAB_BIG_WORK_HOST).helper
+            value: credential.https://$(GITLAB_HOST).helper
           - name: GIT_CONFIG_VALUE_1
-            value: '!f() { echo username=oauth2; echo "password=${GITLAB_BIG_WORK_TOKEN}"; }; f'
+            value: '!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f'
           - name: MATRIX_HOMESERVER
             value: https://matrix.jackpoint.xyz
           - name: MATRIX_ACCESS_TOKEN
