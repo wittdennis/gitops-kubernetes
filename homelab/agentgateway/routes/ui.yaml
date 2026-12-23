@@ -62,6 +62,22 @@ spec:
           path:
             type: Exact
             value: /config_dump
+        - method: POST
+          path:
+            type: Exact
+            value: /api/logs/search
+        - method: POST
+          path:
+            type: Exact
+            value: /api/logs/get
+        - method: POST
+          path:
+            type: Exact
+            value: /api/logs/tail
+        - method: POST
+          path:
+            type: Exact
+            value: /api/logs/analytics/summary
       backendRefs:
         - name: agentgateway-oauth2-proxy
           port: 80

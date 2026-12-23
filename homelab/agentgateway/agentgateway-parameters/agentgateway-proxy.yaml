@@ -7,6 +7,15 @@ spec:
   env:
     - name: ADMIN_ADDR
       value: "0.0.0.0:15000"
+    - name: PGPASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: agentgateway-postgres-app
+          key: password
+  rawConfig:
+    config:
+      database:
+        url: postgresql://agentgateway@agentgateway-postgres-rw.agentgateway.svc.cluster.local:5432/agentgateway
   resources:
     requests:
       cpu: 50m

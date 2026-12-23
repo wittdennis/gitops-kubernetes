@@ -4,7 +4,14 @@ kind: CiliumNetworkPolicy
 metadata:
   name: agentgateway-allow-dns-egress
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - agentgateway
+          - agentgateway-proxy
+          - oauth2-proxy
   egress:
     - toEndpoints:
         - matchLabels:

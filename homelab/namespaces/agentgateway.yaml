@@ -5,3 +5,4 @@ metadata:
   name: agentgateway
   labels:
     pod-security.kubernetes.io/enforce: restricted
+    postgres-backup: "true"
