@@ -1,0 +1,19 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: models
+spec:
+  parentRefs:
+    - name: agentgateway-proxy
+      sectionName: http
+  rules:
+    - name: models
+      matches:
+        - path:
+            type: PathPrefix
+            value: /llm
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayModel
+          name: "*"

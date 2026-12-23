@@ -1,0 +1,16 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-otter-ollama-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  egress:
+    - toCIDR:
+        - 10.0.10.24/32
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP

@@ -1,0 +1,30 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: otter-qwen3-8-27b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: models
+      sectionName: models
+  match:
+    model: "otter:qwen3.8:27b"
+  visibility: Internal
+  provider: Ollama
+  baseURL: https://ollama.otter.derwitt.site:11434/v1
+  policies:
+    transformations:
+      - field: model
+        expression: '"qwen3.8:27b"'
+    auth:
+      secretRef:
+        name: agentgateway-otter-ollama-token
+        key: token
+    tls:
+      sni: ollama.otter.derwitt.site
+    health:
+      eviction:
+        consecutiveFailures: 1
+        duration: 300s

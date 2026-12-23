@@ -1,0 +1,32 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: github-api
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: github-api
+      sectionName: github-api
+  traffic:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - >-
+            apiKey.agent == 'hermes' && request.method in ['GET', 'HEAD']
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/(pulls|issues)$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'PATCH' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/(pulls|issues)/[0-9]+$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/pulls/[0-9]+/(reviews|comments|requested_reviewers)$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/pulls/[0-9]+/comments/[0-9]+/replies$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/issues/[0-9]+/(comments|labels)$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'PATCH' && request.path.matches('^(/github-api)?/repos/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/(pulls|issues)/comments/[0-9]+$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github-api)?/graphql$') && !json(request.body).query.matches('(?i)mutation')

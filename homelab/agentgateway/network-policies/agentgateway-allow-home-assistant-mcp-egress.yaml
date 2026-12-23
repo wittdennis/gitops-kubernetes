@@ -1,0 +1,16 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-home-assistant-mcp-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  egress:
+    - toFQDNs:
+        - matchName: home.derwitt.net
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

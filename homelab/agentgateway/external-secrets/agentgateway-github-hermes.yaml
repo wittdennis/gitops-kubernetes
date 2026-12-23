@@ -1,0 +1,25 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agentgateway-github-hermes
+spec:
+  refreshInterval: "1h0m0s"
+  secretStoreRef:
+    name: vault-backend-platform
+    kind: ClusterSecretStore
+  target:
+    name: agentgateway-github-hermes
+    creationPolicy: Owner
+    deletionPolicy: Delete
+    template:
+      engineVersion: v2
+      mergePolicy: Merge
+      data:
+        basic: '{{ printf "x-access-token:%s" .token | b64enc }}'
+  data:
+    - remoteRef:
+        conversionStrategy: Default
+        key: /agentgateway/github-hermes
+        property: token
+      secretKey: token

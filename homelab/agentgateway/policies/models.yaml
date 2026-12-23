@@ -1,0 +1,23 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: models
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: models
+      sectionName: models
+  traffic:
+    retry:
+      attempts: 1
+      codes:
+        - 502
+        - 503
+        - 504
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - "apiKey.agent == 'hermes'"

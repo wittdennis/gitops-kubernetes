@@ -1,0 +1,15 @@
+---
+# Selecting every pod for both directions puts the namespace into Cilium's
+# default deny. The remaining agentgateway-* policies are the explicit allows.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-internal-traffic
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+  egress:
+    - toEndpoints:
+        - {}

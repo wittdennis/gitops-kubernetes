@@ -41,6 +41,24 @@ spec:
               - qwen2.5-coder:7b
               - ornith:9b
               - nomic-embed-text
+            create:
+              - name: llama3.1:8b-ctx8192
+                template: |
+                  FROM llama3.1:8b
+                  PARAMETER num_ctx 8192
+              - name: qwen2.5-coder:7b-ctx32768
+                template: |
+                  FROM qwen2.5-coder:7b
+                  PARAMETER num_ctx 32768
+                  PARAMETER num_predict 8192
+
+        # The chart writes the Modelfiles of models.create into <mountPath>/models.
+        volumes:
+          - name: modelfiles
+            emptyDir: {}
+        volumeMounts:
+          - name: modelfiles
+            mountPath: /data/models
 
         extraEnv:
           # Battlemage inference via the Vulkan backend (Mesa ships in the image).

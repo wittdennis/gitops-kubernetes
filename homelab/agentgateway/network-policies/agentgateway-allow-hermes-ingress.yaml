@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-hermes-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: hermes-agent
+            app.kubernetes.io/instance: hermes-agent
+            io.kubernetes.pod.namespace: hermes
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

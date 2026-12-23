@@ -1,0 +1,20 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: github
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: github
+      sectionName: github
+  traffic:
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'GET' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/info/refs$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/git-(upload|receive)-pack$')

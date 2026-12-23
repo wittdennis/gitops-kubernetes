@@ -1,0 +1,211 @@
+# ---
+# apiVersion: argoproj.io/v1alpha1
+# kind: Application
+# metadata:
+#   name: homelab-hermes
+#   namespace: argocd
+#   finalizers:
+#     - resources-finalizer.argocd.argoproj.io
+# spec:
+#   project: k8s-platform
+#   syncPolicy:
+#     automated:
+#       prune: true
+#     syncOptions:
+#       - ServerSideApply=true
+#   # The backup workflow scales this to 0 for the duration of the backup; a sync landing
+#   # mid-backup would reassert replicas: 1 and race the backup pod's PVC attach.
+#   ignoreDifferences:
+#     - group: apps
+#       kind: StatefulSet
+#       name: hermes-agent
+#       namespace: hermes
+#       jsonPointers:
+#         - /spec/replicas
+#   destination:
+#     name: homelab
+#     namespace: hermes
+#   source:
+#     repoURL: oci://git.derwitt.site/containers/helm-charts/hermes-agent
+#     path: "."
+#     targetRevision: 0.16.0
+#     helm:
+#       releaseName: hermes-agent
+#       valuesObject:
+#         # Upstream image plus the Claude Code CLI and the Claude subscription model provider.
+#         image:
+#           registry: git.derwitt.site
+#           repository: containers/hermes-agent
+#           tag: 0.4.2 # renovate: datasource=docker depName=git.derwitt.site/containers/hermes-agent versioning=docker
+#
+#         # Homebrew prefix persisted in the data volume; the image ships the seed.
+#         homebrew:
+#           enabled: true
+#
+#         podman:
+#           enabled: true
+#
+#         ssh:
+#           enabled: true
+#           authorizedKeysSecret:
+#             name: hermes-ssh-authorized-keys
+#
+#         runtimeClassName: gvisor-cgroupv2
+#
+#         serviceAccount:
+#           automount: true
+#
+#         securityContext:
+#           allowPrivilegeEscalation: true
+#           runAsUser: 10000
+#           runAsGroup: 10000
+#           runAsNonRoot: true
+#           privileged: false
+#           seccompProfile:
+#             type: RuntimeDefault
+#           capabilities:
+#             drop:
+#               - ALL
+#             add:
+#               - SETUID
+#               - SETGID
+#
+#         apiServer:
+#           keySecret:
+#             name: hermes-secrets
+#
+#         # Port of the former dashboard, which the route and network policies target.
+#         webapp:
+#           enabled: true
+#           port: 9119
+#           publicUrl: https://hermes.derwitt.site
+#
+#         route:
+#           enabled: true
+#           hostnames:
+#             - hermes.derwitt.site
+#           parentRefs:
+#             - group: gateway.networking.k8s.io
+#               kind: Gateway
+#               name: derwitt-site-gateway
+#               namespace: traefik
+#
+#         extraVolumes:
+#           - name: kubeconfig
+#             secret:
+#               secretName: hermes-kubeconfig
+#               optional: true
+#         extraVolumeMounts:
+#           - name: kubeconfig
+#             mountPath: /etc/kubeconfig
+#             readOnly: true
+#
+#         extraEnv:
+#           # gVisor delivers inotify events for its 9p volumes; Zed would otherwise poll them.
+#           - name: ZED_FILE_WATCHER_MODE
+#             value: native
+#           - name: KUBECONFIG
+#             value: /etc/kubeconfig/config
+#           - name: AGENTGATEWAY_API_KEY
+#             valueFrom:
+#               secretKeyRef:
+#                 name: hermes-secrets
+#                 key: agentgateway-key
+#           - name: GIT_CONFIG_COUNT
+#             value: "2"
+#           - name: GIT_CONFIG_KEY_0
+#             value: url.http://agentgateway-proxy.agentgateway.svc.cluster.local:8080/github/.insteadOf
+#           - name: GIT_CONFIG_VALUE_0
+#             value: https://github.com/
+#           - name: GIT_CONFIG_KEY_1
+#             value: http.http://agentgateway-proxy.agentgateway.svc.cluster.local:8080/.extraHeader
+#           - name: GIT_CONFIG_VALUE_1
+#             value: "Authorization: Bearer $(AGENTGATEWAY_API_KEY)"
+#           # Long-lived token from `claude setup-token`; Claude Code prefers it over a stored login.
+#           - name: CLAUDE_CODE_OAUTH_TOKEN
+#             valueFrom:
+#               secretKeyRef:
+#                 name: hermes-secrets
+#                 key: claude-oauth-token
+#           # The access token is bound to one device, which keeps the E2EE identity stable.
+#           - name: MATRIX_HOMESERVER
+#             value: https://matrix.jackpoint.xyz
+#           - name: MATRIX_ACCESS_TOKEN
+#             valueFrom:
+#               secretKeyRef:
+#                 name: hermes-secrets
+#                 key: matrix-access-token
+#           # Federation is open, so this is the only gate on who drives the agent.
+#           - name: MATRIX_ALLOWED_USERS
+#             value: "@pseud0random:jackpoint.xyz"
+#           - name: MATRIX_E2EE_MODE
+#             value: required
+#           # Re-verifies the bot's cross-signing identity after a device or crypto store change.
+#           - name: MATRIX_RECOVERY_KEY
+#             valueFrom:
+#               secretKeyRef:
+#                 name: hermes-secrets
+#                 key: matrix-recovery-key
+#           - name: CARGO_BUILD_JOBS
+#             value: "2"
+#           # Webapp sign-in.
+#           - name: HERMES_DASHBOARD_OIDC_ISSUER
+#             value: https://auth.derwitt.site/application/o/hermes/
+#           - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+#             value: hermes
+#           - name: HERMES_DASHBOARD_OIDC_SCOPES
+#             value: openid profile email offline_access
+#           - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+#             valueFrom:
+#               secretKeyRef:
+#                 name: hermes-secrets
+#                 key: oidc-client-secret
+#
+#         config:
+#           database:
+#             journal_mode: delete
+#           model:
+#             provider: claude-subscription-directsdk-experimental
+#             default: opus
+#           providers:
+#             agentgateway:
+#               base_url: http://agentgateway-proxy.agentgateway.svc.cluster.local:8080/llm/v1
+#               api_key: ${AGENTGATEWAY_API_KEY}
+#           plugins:
+#             entries:
+#               claude-subscription-directsdk-experimental:
+#                 settings:
+#                   # Token logins cannot read plan limits, so `stop` refuses every request.
+#                   # Overage is governed by the Team organization's extra usage setting.
+#                   extra_usage: notify
+#                   # Each call is a Claude Code process of ~250 MB.
+#                   max_concurrent: 2
+#           mcp_servers:
+#             agentgateway:
+#               url: http://agentgateway-proxy.agentgateway.svc.cluster.local:8080/mcp
+#               headers:
+#                 Authorization: Bearer ${AGENTGATEWAY_API_KEY}
+#           terminal:
+#             backend: local
+#             env_passthrough:
+#               - AGENTGATEWAY_API_KEY
+#           security:
+#             allow_lazy_installs: false
+#             # Network policies decide which private addresses are reachable.
+#             allow_private_urls: true
+#
+#         persistence:
+#           storageClass: proxmox-data
+#           size: 50Gi
+#           annotations:
+#             argocd.argoproj.io/sync-options: Delete=false
+#
+#         podResources:
+#           requests:
+#             cpu: 100m
+#             memory: 1664Mi
+#           limits:
+#             memory: 6Gi
+#
+#         nodeSelector:
+#           derwitt.site/ai: "true"

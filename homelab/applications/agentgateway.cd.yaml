@@ -1,0 +1,43 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-agentgateway
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8s-platform
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - ServerSideApply=true
+  destination:
+    name: homelab
+    namespace: agentgateway
+  source:
+    repoURL: oci://cr.agentgateway.dev/charts/agentgateway
+    path: "."
+    targetRevision: v1.8.1
+    helm:
+      releaseName: agentgateway
+      valuesObject:
+        rbac:
+          gatewayNamespaces:
+            - agentgateway
+        discoveryNamespaceSelectors:
+          - matchLabels:
+              kubernetes.io/metadata.name: agentgateway
+        istio:
+          enabled: false
+        podSecurityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi

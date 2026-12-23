@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-api-key-hermes
+  labels:
+    agentgateway.derwitt.site/api-key: "true"
+data:
+  hermes: |
+    {
+      "keyHash": "sha256:a7344755e4cd41f6c5ae28b128308daa66b03f96240b64f5f83cf0379e99f0ab",
+      "metadata": {
+        "agent": "hermes"
+      }
+    }

@@ -56,6 +56,8 @@ spec:
     - oci://git.derwitt.site/containers/helm-charts/*
     - https://github.com/kubernetes-sigs/agent-sandbox
     - oci://ghcr.io/penpot/penpot-helm/penpot
+    - oci://cr.agentgateway.dev/charts/agentgateway
+    - oci://cr.agentgateway.dev/charts/agentgateway-crds
   sourceNamespaces:
     - argocd
   destinations:

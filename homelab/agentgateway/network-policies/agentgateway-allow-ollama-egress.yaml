@@ -1,0 +1,19 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-ollama-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: ollama
+            app.kubernetes.io/instance: ollama
+            io.kubernetes.pod.namespace: ai-platform
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP

@@ -1,0 +1,20 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: github
+spec:
+  static:
+    host: github.com
+    port: 443
+  policies:
+    tls:
+      sni: github.com
+    auth:
+      secretRef:
+        name: agentgateway-github-hermes
+        key: basic
+      location:
+        header:
+          name: Authorization
+          prefix: "Basic "

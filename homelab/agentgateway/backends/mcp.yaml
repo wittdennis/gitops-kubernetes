@@ -1,0 +1,37 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: mcp
+spec:
+  mcp:
+    prefixMode: Always
+    failureMode: FailOpen
+    targets:
+      - name: penpot
+        static:
+          host: homelab-penpot-mcp.penpot.svc.cluster.local
+          port: 4401
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: agentgateway-penpot-mcp
+                key: user-token
+              location:
+                queryParameter:
+                  name: userToken
+      - name: home-assistant
+        static:
+          host: home.derwitt.net
+          port: 443
+          path: /api/mcp
+          protocol: StreamableHTTP
+          policies:
+            tls:
+              sni: home.derwitt.net
+            auth:
+              secretRef:
+                name: agentgateway-home-assistant-mcp
+                key: token

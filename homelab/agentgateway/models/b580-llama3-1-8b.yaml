@@ -1,0 +1,19 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: b580-llama3-1-8b
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: models
+      sectionName: models
+  match:
+    model: "b580:llama3.1:8b"
+  provider: Ollama
+  baseURL: http://ollama.ai-platform.svc.cluster.local:11434/v1
+  policies:
+    transformations:
+      - field: model
+        expression: '"llama3.1:8b-ctx8192"'
