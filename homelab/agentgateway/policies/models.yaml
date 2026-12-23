@@ -10,12 +10,6 @@ spec:
       name: models
       sectionName: models
   traffic:
-    retry:
-      attempts: 1
-      codes:
-        - 502
-        - 503
-        - 504
     authorization:
       action: Allow
       policy:
