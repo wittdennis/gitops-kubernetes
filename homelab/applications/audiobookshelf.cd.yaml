@@ -28,7 +28,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/wittdennis/helm-charts/audiobookshelf
     path: "."
-    targetRevision: 2.0.0
+    targetRevision: 2.0.1
     helm:
       valuesObject:
         audiobookshelf:
