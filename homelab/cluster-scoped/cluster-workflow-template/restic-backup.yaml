@@ -64,9 +64,9 @@ spec:
           - |
             set -eu
 
-            restic init --no-cache || true
+            restic init || true
 
-            restic backup --no-cache --host "{{inputs.parameters.host}}" \
+            restic backup --host "{{inputs.parameters.host}}" \
               {{inputs.parameters.excludes}} {{inputs.parameters.paths}}
 
             PRUNE=""
@@ -74,7 +74,7 @@ spec:
                [ "$(date +%u)" = "{{inputs.parameters.pruneDay}}" ]; then
               PRUNE="--prune"
             fi
-            restic forget --no-cache --host "{{inputs.parameters.host}}" \
+            restic forget --host "{{inputs.parameters.host}}" \
               {{inputs.parameters.retention}} $PRUNE
         env:
           - name: AWS_ACCESS_KEY_ID
@@ -94,6 +94,9 @@ spec:
                 key: restic-password
           - name: RESTIC_REPOSITORY
             value: "{{inputs.parameters.repository}}"
+          # Without a cache, restic fetches every tree blob of the parent snapshot with its own request.
+          - name: RESTIC_CACHE_DIR
+            value: /tmp/restic-cache
         volumeMounts:
           - name: tmp
             mountPath: /tmp

@@ -81,6 +81,7 @@ spec:
                       --exclude /mnt/data/home/.local/share/zed
                       --exclude /mnt/data/home/.vscode-server
                       --exclude /mnt/data/home/.zed_server
+                      --exclude node_modules
                   - name: retention
                     value: --keep-daily 7 --keep-weekly 4 --keep-monthly 6
                   - name: podSpecPatch
