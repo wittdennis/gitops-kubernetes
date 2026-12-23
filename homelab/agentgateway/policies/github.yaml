@@ -17,4 +17,6 @@ spec:
           - >-
             apiKey.agent == 'hermes' && request.method == 'GET' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/info/refs$')
           - >-
-            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/git-(upload|receive)-pack$')
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/git-upload-pack$')
+          - >-
+            apiKey.agent == 'hermes' && request.method == 'POST' && request.path.matches('^(/github)?/[A-Za-z0-9][A-Za-z0-9-]*/([A-Za-z0-9_-]|[.][A-Za-z0-9_-])[A-Za-z0-9_.-]*/git-receive-pack$') && !string(request.bodyPrefix).matches(r"[0-9a-f]{4}[0-9a-f]{40,64} [0-9a-f]{40,64} refs/heads/(main|master)(\x00|[0-9a-f]{4}|$)")
