@@ -11,6 +11,7 @@ spec:
     - toFQDNs:
         - matchName: github.com
         - matchName: api.github.com
+        - matchName: api.githubcopilot.com
       toPorts:
         - ports:
             - port: "443"

@@ -35,3 +35,16 @@ spec:
               secretRef:
                 name: agentgateway-home-assistant-mcp
                 key: token
+      - name: github
+        static:
+          host: api.githubcopilot.com
+          port: 443
+          path: /mcp/
+          protocol: StreamableHTTP
+          policies:
+            tls:
+              sni: api.githubcopilot.com
+            auth:
+              secretRef:
+                name: agentgateway-github-hermes
+                key: token

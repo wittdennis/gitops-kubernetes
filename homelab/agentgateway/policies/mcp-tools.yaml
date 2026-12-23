@@ -1,0 +1,19 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-tools
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: mcp
+  backend:
+    mcp:
+      authorization:
+        action: Allow
+        policy:
+          matchExpressions:
+            - >-
+              !has(mcp.tool) || mcp.tool.target != 'github' ||
+              !(mcp.tool.name in ['merge_pull_request', 'github_merge_pull_request', 'create_repository_ruleset', 'github_create_repository_ruleset', 'delete_repository', 'github_delete_repository', 'create_repository', 'github_create_repository', 'fork_repository', 'github_fork_repository', 'custom_properties_write', 'github_custom_properties_write', 'update_code_scanning_alert', 'github_update_code_scanning_alert', 'update_dependabot_alert', 'github_update_dependabot_alert', 'update_secret_scanning_alert', 'github_update_secret_scanning_alert'])
