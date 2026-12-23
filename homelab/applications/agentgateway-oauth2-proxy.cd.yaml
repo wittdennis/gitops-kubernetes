@@ -1,0 +1,54 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-agentgateway-oauth2-proxy
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8s-platform
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - ServerSideApply=true
+  destination:
+    name: homelab
+    namespace: agentgateway
+  source:
+    repoURL: https://oauth2-proxy.github.io/manifests
+    targetRevision: 10.7.4
+    chart: oauth2-proxy
+    helm:
+      releaseName: agentgateway-oauth2-proxy
+      valuesObject:
+        fullnameOverride: agentgateway-oauth2-proxy
+        config:
+          existingSecret: agentgateway-oauth2-proxy
+          cookieName: agentgateway_ui
+          configFile: |
+            provider = "oidc"
+            oidc_issuer_url = "https://auth.derwitt.site/application/o/agentgateway/"
+            redirect_url = "https://ai.derwitt.site/oauth2/callback"
+            scope = "openid email profile"
+            email_domains = [
+                "*"
+            ]
+            upstreams = [
+                "http://agentgateway-proxy-admin.agentgateway.svc.cluster.local:15000/"
+            ]
+            reverse_proxy = true
+            cookie_secure = true
+            skip_provider_button = true
+            silence_ping_logging = true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 128Mi
+        podSecurityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault

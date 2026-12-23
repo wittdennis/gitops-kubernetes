@@ -4,6 +4,9 @@ kind: AgentgatewayParameters
 metadata:
   name: agentgateway-proxy
 spec:
+  env:
+    - name: ADMIN_ADDR
+      value: "0.0.0.0:15000"
   resources:
     requests:
       cpu: 50m

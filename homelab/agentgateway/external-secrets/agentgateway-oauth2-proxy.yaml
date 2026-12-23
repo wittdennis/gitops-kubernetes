@@ -1,0 +1,32 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: agentgateway-oauth2-proxy
+spec:
+  refreshInterval: "1h0m0s"
+  secretStoreRef:
+    name: vault-backend-platform
+    kind: ClusterSecretStore
+  target:
+    name: agentgateway-oauth2-proxy
+    creationPolicy: Owner
+    deletionPolicy: Delete
+    template:
+      engineVersion: v2
+      mergePolicy: Replace
+      data:
+        client-id: agentgateway
+        client-secret: "{{ .clientSecret }}"
+        cookie-secret: "{{ .cookieSecret }}"
+  data:
+    - remoteRef:
+        conversionStrategy: Default
+        key: authentik/oauth2-clients/agentgateway
+        property: client-secret
+      secretKey: clientSecret
+    - remoteRef:
+        conversionStrategy: Default
+        key: /agentgateway/oauth2-proxy
+        property: cookie-secret
+      secretKey: cookieSecret

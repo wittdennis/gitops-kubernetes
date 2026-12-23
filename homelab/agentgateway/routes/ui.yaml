@@ -1,0 +1,67 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ui
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: derwitt-site-gateway
+      namespace: traefik
+      sectionName: https-agentgateway-routes
+  hostnames:
+    - ai.derwitt.site
+  rules:
+    - matches:
+        - method: GET
+          path:
+            type: Exact
+            value: /
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /ui
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /oauth2
+        - method: GET
+          path:
+            type: Exact
+            value: /api/auth/login
+        - method: GET
+          path:
+            type: Exact
+            value: /api/runtime
+        - method: GET
+          path:
+            type: Exact
+            value: /api/config
+        - method: GET
+          path:
+            type: Exact
+            value: /api/config/raw
+        - method: GET
+          path:
+            type: Exact
+            value: /api/config/effective
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /api/config/resources
+        - method: GET
+          path:
+            type: Exact
+            value: /api/costs/models
+        - method: GET
+          path:
+            type: Exact
+            value: /api/budgets/status
+        - method: GET
+          path:
+            type: Exact
+            value: /config_dump
+      backendRefs:
+        - name: agentgateway-oauth2-proxy
+          port: 80
