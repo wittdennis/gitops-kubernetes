@@ -18,7 +18,7 @@ spec:
     server: "{{ .Values.destination.server }}"
   source:
     repoURL: https://argoproj.github.io/argo-helm
-    targetRevision: 10.20.13
+    targetRevision: 10.20.14
     chart: argo-cd
     helm:
       releaseName: argocd
