@@ -13,6 +13,7 @@ spec:
         values:
           - agentgateway
           - agentgateway-proxy
+          - forgejo-mcp-server
           - oauth2-proxy
   ingress:
     - {}

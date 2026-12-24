@@ -48,3 +48,14 @@ spec:
               secretRef:
                 name: agentgateway-github-hermes
                 key: token
+      - name: forgejo
+        static:
+          host: forgejo-mcp-server.agentgateway.svc.cluster.local
+          port: 8080
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: agentgateway-forgejo-hermes
+                key: token

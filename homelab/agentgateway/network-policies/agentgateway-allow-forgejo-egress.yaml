@@ -1,0 +1,17 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-allow-forgejo-egress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo-mcp-server
+      app.kubernetes.io/instance: forgejo-mcp-server
+  egress:
+    - toFQDNs:
+        - matchName: git.derwitt.site
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
