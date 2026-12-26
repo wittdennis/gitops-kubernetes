@@ -16,9 +16,14 @@ spec:
   destination:
     name: homelab
     namespace: hermes
-  source:
-    repoURL: https://git.derwitt.site/homelab/yggdrasil
-    targetRevision: HEAD
-    path: "homelab/hermes"
-    directory:
-      recurse: true
+  sources:
+    - repoURL: https://git.derwitt.site/homelab/yggdrasil
+      targetRevision: HEAD
+      path: "homelab/hermes"
+      directory:
+        recurse: true
+    - repoURL: https://git.derwitt.site/homelab/yggdrasil
+      targetRevision: HEAD
+      path: "homelab/hermes-shared"
+      directory:
+        recurse: true

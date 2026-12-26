@@ -85,6 +85,19 @@ spec:
               name: derwitt-site-gateway
               namespace: traefik
 
+        extraVolumes:
+          - name: skill-sync
+            projected:
+              sources:
+                - configMap:
+                    name: skill-sync
+                - configMap:
+                    name: skill-sync-sources
+        extraVolumeMounts:
+          - name: skill-sync
+            mountPath: /opt/data/scripts/skill-sync
+            readOnly: true
+
         extraEnv:
           # gVisor delivers inotify events for its 9p volumes; Zed would otherwise poll them.
           - name: ZED_FILE_WATCHER_MODE

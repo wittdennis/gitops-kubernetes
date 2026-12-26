@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: skill-sync-sources
+data:
+  sources.json: |
+    [
+      {"repo": "https://git.derwitt.site/agent-skills/ponytail"},
+      {"repo": "https://git.derwitt.site/agent-skills/mattpocock-skills"},
+      {
+        "repo": "https://github.com/mogenius/mo-claude-skills",
+        "tags": "^(?P<plugin>[a-z0-9]+(?:-[a-z0-9]+)*)--v(?P<version>\\d+\\.\\d+\\.\\d+)$"
+      }
+    ]

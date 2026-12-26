@@ -1,0 +1,153 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: skill-sync
+data:
+  skill-sync.py: |
+    import hashlib
+    import json
+    import os
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    DEST = Path(os.environ.get("HERMES_HOME", "/opt/data")) / "skill-hub"
+    STATE = DEST / ".sources.json"
+    SOURCES = json.loads(Path(__file__).with_name("sources.json").read_text())
+    RELEASE_TAGS = r"^v?(?P<version>\d+\.\d+\.\d+)$"
+    SKILL = re.compile(r"^(?:plugins/[^/]+/)?skills/(?:[^/]+/)+SKILL\.md$")
+    NAME = re.compile(r"^name:\s*['\"]?([a-z0-9]+(?:-[a-z0-9]+)*)['\"]?\s*$", re.MULTILINE)
+
+
+    def git(*args):
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        result = subprocess.run(["git", *args], env=env, capture_output=True, text=True, timeout=300)
+        if result.returncode:
+            raise RuntimeError(f"git {args[0]}: {result.stderr.strip()}")
+        return result.stdout
+
+
+    def releases(repo, pattern):
+        refs = {}
+        for line in git("ls-remote", repo, "HEAD", "refs/tags/*").splitlines():
+            commit, ref = line.split("\t")
+            refs[ref.removeprefix("refs/tags/").removesuffix("^{}")] = commit
+        newest = {}
+        for tag in refs:
+            if match := re.match(pattern, tag):
+                plugin = match.groupdict().get("plugin")
+                version = tuple(map(int, match["version"].split(".")))
+                newest[plugin] = max(newest.get(plugin, (version, tag)), (version, tag))
+        plan = [[tag, refs[tag], f"plugins/{plugin}/" if plugin else ""] for plugin, (_, tag) in newest.items()]
+        if None not in newest:
+            plan.append(["HEAD", refs["HEAD"], ""])
+        return sorted(plan)
+
+
+    def digest(directory):
+        result = hashlib.sha256()
+        for path in sorted(directory.rglob("*")):
+            if "__pycache__" in path.parts:
+                continue
+            if path.is_symlink():
+                raise RuntimeError(f"{path.name}: symlinks are not supported")
+            if path.is_file():
+                executable = bool(path.stat().st_mode & 0o100)
+                content = hashlib.sha256(path.read_bytes()).hexdigest()
+                result.update(f"{path.relative_to(directory)}\0{executable}\0{content}\n".encode())
+        return result.hexdigest()
+
+
+    def discover(repo, plan, workdir):
+        scopes = [scope for _, _, scope in plan if scope]
+        found = {}
+        for index, (ref, _, scope) in enumerate(plan):
+            checkout = Path(workdir) / str(index)
+            branch = [] if ref == "HEAD" else ["--branch", ref]
+            git("-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", *branch, repo, str(checkout))
+            for manifest in sorted(checkout.rglob("SKILL.md")):
+                path = manifest.relative_to(checkout).as_posix()
+                if not SKILL.match(path):
+                    continue
+                if not (path.startswith(scope) if scope else not path.startswith(tuple(scopes))):
+                    continue
+                text = manifest.read_text()
+                match = NAME.search(text.split("---", 2)[1]) if text.startswith("---") else None
+                if match is None:
+                    raise RuntimeError(f"{path}: no valid name")
+                if match[1] in found:
+                    raise RuntimeError(f"{path}: {match[1]} is declared twice")
+                found[match[1]] = manifest.parent
+        if not found:
+            raise RuntimeError("no skills found")
+        return found
+
+
+    def installed(name):
+        try:
+            return digest(DEST / name) if (DEST / name).is_dir() else None
+        except RuntimeError:
+            return None
+
+
+    def install(name, source):
+        staging = DEST / f".{name}.new"
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(source, staging)
+        shutil.rmtree(DEST / name, ignore_errors=True)
+        staging.rename(DEST / name)
+
+
+    def save(state):
+        temporary = STATE.with_suffix(".tmp")
+        temporary.write_text(json.dumps(state, indent=2, sort_keys=True))
+        temporary.replace(STATE)
+
+
+    DEST.mkdir(parents=True, exist_ok=True)
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    previous = {name for entry in state.values() for name in entry["skills"]}
+    changes, failures, kept = [], [], {}
+
+    for source in SOURCES:
+        repo = source["repo"]
+        entry = state.get(repo, {"revision": None, "skills": {}})
+        try:
+            plan = releases(repo, source.get("tags", RELEASE_TAGS))
+            if entry["revision"] != plan or any(installed(name) != known for name, known in entry["skills"].items()):
+                with tempfile.TemporaryDirectory() as workdir:
+                    found = discover(repo, plan, workdir)
+                    digests = {name: digest(path) for name, path in found.items()}
+                    others = [{**state, **kept}.get(other["repo"], {"skills": {}}) for other in SOURCES if other != source]
+                    taken = sorted(name for name in found if any(name in other["skills"] for other in others))
+                    if taken:
+                        raise RuntimeError(f"already provided by another source: {', '.join(taken)}")
+                    for name, path in found.items():
+                        if installed(name) == digests[name]:
+                            continue
+                        install(name, path)
+                        if name not in previous:
+                            changes.append(f"added {name}")
+                        elif entry["skills"].get(name) == digests[name]:
+                            changes.append(f"restored {name}")
+                        else:
+                            changes.append(f"updated {name}")
+                entry = {"revision": plan, "skills": digests}
+        except Exception as error:
+            failures.append(f"FAIL {repo}: {error}")
+        kept[repo] = entry
+
+    current = {name for entry in kept.values() for name in entry["skills"]}
+    for name in sorted(previous - current):
+        shutil.rmtree(DEST / name, ignore_errors=True)
+        changes.append(f"removed {name}")
+    save(kept)
+
+    if changes:
+        print("Skill sync:\n" + "\n".join(changes))
+    if failures:
+        sys.exit("\n".join(failures))

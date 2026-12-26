@@ -95,9 +95,19 @@
 #             secret:
 #               secretName: hermes-kubeconfig
 #               optional: true
+#           - name: skill-sync
+#             projected:
+#               sources:
+#                 - configMap:
+#                     name: skill-sync
+#                 - configMap:
+#                     name: skill-sync-sources
 #         extraVolumeMounts:
 #           - name: kubeconfig
 #             mountPath: /etc/kubeconfig
+#             readOnly: true
+#           - name: skill-sync
+#             mountPath: /opt/data/scripts/skill-sync
 #             readOnly: true
 
 #         extraEnv:
