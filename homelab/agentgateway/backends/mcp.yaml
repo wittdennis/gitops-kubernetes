@@ -35,6 +35,19 @@ spec:
               secretRef:
                 name: agentgateway-home-assistant-mcp
                 key: token
+      - name: ha-mcp
+        static:
+          host: home.derwitt.net
+          port: 443
+          path: /api/webhook/agentgateway-ha-mcp
+          protocol: StreamableHTTP
+          policies:
+            tls:
+              sni: home.derwitt.net
+            auth:
+              secretRef:
+                name: agentgateway-home-assistant-mcp
+                key: token
       - name: github
         static:
           host: api.githubcopilot.com
